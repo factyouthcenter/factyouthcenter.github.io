@@ -1,0 +1,12 @@
+---
+import site from '~/data/site.json';
+import { pick, type Lang } from '~/lib/i18n';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+---
+<dl>{site.openingHours.map((h) => <div><dt>{pick(h.days, lang)}</dt><dd>{pick(h.hours, lang)}</dd></div>)}</dl>
+<style>
+  dl { width: 100%; }
+  dl div { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.7rem; border-bottom: 1.5px solid var(--line); }
+  dd { font-variant-numeric: tabular-nums; font-weight: 600; }
+</style>

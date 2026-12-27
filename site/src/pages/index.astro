@@ -1,0 +1,17 @@
+---
+// The language chooser. Sends each visitor to Greek or English by browser language.
+import '~/styles/global.css';
+import Van from '~/components/Van.astro';
+---
+<!doctype html>
+<html lang="el">
+  <head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FACT</title><meta name="robots" content="noindex" /><link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch {} location.replace((navigator.languages || [navigator.language]).some((l) => /^el/i.test(l)) ? '/el/' : '/en/');</script>
+  </head>
+  <body class="on-orange">
+    <main><Van class="van" /><h1>FACT</h1><p><a class="btn" href="/el/">Ελληνικά</a> <a class="btn" href="/en/" lang="en">English</a></p></main>
+  </body>
+</html>
+<style>main { min-height: 100svh; display: grid; place-content: center; justify-items: center; gap: 1.5rem; } main :global(.van) { width: 14rem; }</style>

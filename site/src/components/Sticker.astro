@@ -1,0 +1,12 @@
+---
+// The stickers painted on the van's side, used as the site's icons.
+import stickers from '~/data/stickers.json';
+export type StickerName = keyof typeof stickers;
+interface Props { name: StickerName; class?: string; }
+const { name, class: cls, ...rest } = Astro.props;
+const s = stickers[name];
+---
+<svg class:list={['sticker', cls]} {...rest} viewBox={s.vb} aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d={s.d} /></svg>
+<style>
+  .sticker { width: 1.75rem; height: 1.75rem; flex: none; }
+</style>

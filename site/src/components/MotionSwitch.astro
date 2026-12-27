@@ -1,0 +1,44 @@
+---
+// Turns every animation of the site off and on (lib/motion.ts).
+// As a small button it explains itself in a tooltip; in the phone menu, where nothing can hover, it is a line of text.
+interface Props { on: string; off: string; text?: boolean; }
+const { on, off, text = false } = Astro.props;
+---
+<button class:list={['motion-switch', text ? 'as-text' : 'as-icon']} type="button" aria-label={on} data-on={on} data-off={off}>
+  <span class="disc"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="16" cy="12" r="4.4" fill="currentColor" stroke="none" /><path d="M2.5 12h5M5 6.5h6M5 17.5h6" /><path class="slash" d="M4 21 20 3" /></svg></span>
+  <span class="tip" aria-hidden="true"><span class="when-on">{on}</span><span class="when-off">{off}</span></span>
+</button>
+<style>
+  .motion-switch { pointer-events: auto; }
+  .disc { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--orange); color: var(--accent-ink); transition: transform 160ms var(--ease-out); }
+  .motion-switch:active .disc { transform: scale(0.92); }
+  svg { width: 1.15rem; height: 1.15rem; }
+  .slash, .when-off { display: none; }
+  :global([data-motion='off']) .slash { display: inline; }
+  :global([data-motion='off']) .when-off { display: inline; }
+  :global([data-motion='off']) .when-on { display: none; }
+  :global([data-motion='off']) .disc { background: none; color: var(--ink-soft); box-shadow: inset 0 0 0 1.5px var(--ink-soft); }
+
+  .as-icon {
+    position: relative; display: grid; place-items: center; width: 2.75rem; height: 4rem; border-radius: 999px; background: var(--panel);
+    box-shadow: 0 0 0 1px rgb(23 19 15 / 0.07), 0 0.75rem 2rem -0.75rem rgb(23 19 15 / 0.22);
+  }
+  .as-icon:focus-visible { border-radius: 999px; }
+  .as-icon .tip {
+    position: absolute; top: calc(100% + 0.6rem); right: 0; padding: 0.55rem 0.9rem; border-radius: 0.75rem;
+    background: var(--ink); color: var(--white); font-size: var(--t-small); font-weight: 500; line-height: 1.35; white-space: nowrap;
+    visibility: hidden; opacity: 0; transform: translateY(-3px) scale(0.97); transform-origin: calc(100% - 1.375rem) 0; pointer-events: none;
+    transition: opacity 100ms ease, transform 100ms var(--ease-out), visibility 0s 100ms;
+  }
+  .as-icon .tip::before { content: ''; position: absolute; right: 1rem; bottom: calc(100% - 1px); border: 0.375rem solid transparent; border-top: 0; border-bottom-color: var(--ink); }
+  .as-icon:focus-visible:not([data-quiet]) .tip { visibility: visible; opacity: 1; transform: none; transition: opacity 125ms ease, transform 150ms var(--ease-out), visibility 0s; }
+  @media (hover: hover) and (pointer: fine) {
+    .as-icon:hover:not([data-quiet]) .tip { visibility: visible; opacity: 1; transform: none; transition: opacity 125ms ease 120ms, transform 150ms var(--ease-out) 120ms, visibility 0s 120ms; }
+  }
+
+  .as-text { display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; font-weight: 600; text-align: left; }
+
+  :global(html:not([data-js])) .motion-switch { display: none; }
+  /* Nothing to turn off when the device already asks for less motion. */
+  @media (prefers-reduced-motion: reduce) { .motion-switch { display: none; } }
+</style>

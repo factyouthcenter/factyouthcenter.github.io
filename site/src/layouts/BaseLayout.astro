@@ -1,0 +1,63 @@
+---
+import '~/styles/global.css';
+import { getImage } from 'astro:assets';
+import greek from '@fontsource-variable/commissioner/files/commissioner-greek-flar-normal.woff2?url';
+import latin from '@fontsource-variable/commissioner/files/commissioner-latin-flar-normal.woff2?url';
+import share from '~/assets/share.png';
+import site from '~/data/site.json';
+import { href, useText, type Lang } from '~/lib/i18n';
+import Header from '~/components/Header.astro';
+import Footer from '~/components/Footer.astro';
+
+interface Props {
+  lang: Lang;
+  /** Path without the language prefix, for example "/projects". */
+  path?: string;
+  title: string;
+  description?: string;
+  image?: ImageMetadata;
+}
+const { lang, path = '', title, description, image } = Astro.props;
+const t = useText(lang);
+const other: Lang = lang === 'el' ? 'en' : 'el';
+const fullTitle = title.includes('FACT') ? title : `${title} | FACT`;
+const desc = description ?? t.home.description;
+const og = await getImage({ src: image ?? share, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+const abs = (p: string) => new URL(p, Astro.site).href;
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    {site.preview && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#ffffff" />
+    <script is:inline>document.documentElement.dataset.js = ''; try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'; if (localStorage.getItem('motion') === 'off') document.documentElement.dataset.motion = 'off'; } catch {}
+      for (const e of ['pageswap', 'pagereveal']) addEventListener(e, (x) => { if (document.documentElement.dataset.motion === 'off') x.viewTransition?.skipTransition(); });</script>
+    <link rel="canonical" href={abs(href(lang, path))} />
+    <link rel="alternate" hreflang={lang} href={abs(href(lang, path))} />
+    <link rel="alternate" hreflang={other} href={abs(href(other, path))} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="FACT" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:image" content={abs(og.src)} />
+    <meta property="og:locale" content={lang === 'el' ? 'el_GR' : 'en_GB'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {lang === 'el' && <link rel="preload" href={greek} as="font" type="font/woff2" crossorigin />}
+    <link rel="preload" href={latin} as="font" type="font/woff2" crossorigin />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">{t.skip}</a>
+    <Header lang={lang} path={path} />
+    <main id="main" tabindex="-1"><slot /></main>
+    <Footer lang={lang} />
+  </body>
+</html>
+<style>
+  main:focus { outline: none; }
+</style>

@@ -1,0 +1,263 @@
+/* FACT design tokens. Change a value here and it changes everywhere. */
+@font-face {
+  font-family: 'Commissioner';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/commissioner/files/commissioner-greek-flar-normal.woff2') format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+@font-face {
+  font-family: 'Commissioner';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/commissioner/files/commissioner-latin-flar-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+
+:root {
+  /* colour: the van's own paint, plus the teal. The dark values are in [data-theme="dark"]. */
+  --orange: #fea255;
+  --orange-deep: #f58f3b;
+  --orange-light: #ffe9d3; /* a quiet warm surface */
+  --rust: #b8480f; /* the card hover: readable as text on the page */
+  --teal: #0f5a53; /* focus rings, markers and hovered buttons */
+  --teal-deep: #0a4640;
+  --teal-light: #d9ece6; /* a quiet cool surface */
+  --ink: #17130f;
+  --ink-soft: #5c544c;
+  --white: #ffffff; /* the page itself */
+  --line: rgb(23 19 15 / 0.16);
+  --panel: #ffffff; /* the floating bar and its menu */
+  --sunset: #fea255; /* the hero and the footer */
+  --dusk: #0f5a53; /* the strong contrast sections */
+  --dusk-deep: #0a4640;
+  --accent-ink: #17130f; /* text on orange */
+  --teal-mark: #fea255; /* a small mark on teal */
+  --field-line: #8b7a69;
+  --bad: #8c1d18;
+  --van-white: #fffaf3;
+  --van-glass: #a9d6cb;
+  --van-shine: #e6f5f0;
+  --van-paint: #fea255;
+  --van-paint-low: #f58f3b;
+  --van-lamp: #ffe28f;
+  --cream: #ffe9d3; /* text on dusk, in both themes */
+  --bright: #ffffff;
+  --night: 0;
+
+  /* type */
+  --font: 'Commissioner', system-ui, sans-serif;
+  --t-hero: clamp(3.75rem, min(10.4vw, 16svh), 9.25rem);
+  --t-h1: clamp(2.75rem, 7vw, 6rem);
+  --t-h2: clamp(2.125rem, 4.4vw, 3.75rem);
+  --t-h3: clamp(1.25rem, 1.7vw, 1.5rem);
+  --t-lead: clamp(1.1875rem, 1.6vw, 1.4375rem);
+  --t-body: 1.0625rem;
+  --t-small: 0.9375rem;
+
+  /* space */
+  --gutter: clamp(1.25rem, 5vw, 5rem);
+  --wrap: 80rem;
+  --section: clamp(4.5rem, 9vw, 8.5rem);
+  --header: 5.5rem; /* the floating bar and the air around it */
+
+  /* motion */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --pop: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
+}
+
+/* The dark theme: the last light of a sunset. Burnt sienna, plum, cocoa and gold. */
+[data-theme='dark'] {
+  --orange: #f4a04e;
+  --orange-deep: #ee8d45;
+  --orange-light: #4a2d22;
+  --rust: #f7a650;
+  --teal: #ecb75f;
+  --teal-deep: #f3d3a0;
+  --teal-light: #403a25;
+  --ink: #fbe8d3;
+  --ink-soft: #d3b7a2;
+  --white: #2a1a16;
+  --line: rgb(251 232 211 / 0.2);
+  --panel: #3b2620;
+  --sunset: #87381f;
+  --dusk: #4a243b;
+  --dusk-deep: #351b2d;
+  --accent-ink: #2a1a16;
+  --teal-mark: #2a1a16;
+  --field-line: #a88873;
+  --bad: #ffb09a;
+  --van-white: #f3dfca;
+  --van-glass: #ffc65f;
+  --van-shine: #ffe3a3;
+  --van-paint: #e98a43;
+  --van-paint-low: #cb6a2e;
+  --van-lamp: #fffbe6;
+  --night: 1;
+  color-scheme: dark;
+}
+/* Registered as real colours, so the whole palette can fade as one when the switch is used. */
+@property --orange { syntax: '<color>'; inherits: true; initial-value: #fea255; }
+@property --orange-deep { syntax: '<color>'; inherits: true; initial-value: #f58f3b; }
+@property --orange-light { syntax: '<color>'; inherits: true; initial-value: #ffe9d3; }
+@property --rust { syntax: '<color>'; inherits: true; initial-value: #b8480f; }
+@property --teal { syntax: '<color>'; inherits: true; initial-value: #0f5a53; }
+@property --teal-deep { syntax: '<color>'; inherits: true; initial-value: #0a4640; }
+@property --teal-light { syntax: '<color>'; inherits: true; initial-value: #d9ece6; }
+@property --ink { syntax: '<color>'; inherits: true; initial-value: #17130f; }
+@property --ink-soft { syntax: '<color>'; inherits: true; initial-value: #5c544c; }
+@property --white { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+@property --line { syntax: '<color>'; inherits: true; initial-value: rgb(23 19 15 / 0.16); }
+@property --panel { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+@property --sunset { syntax: '<color>'; inherits: true; initial-value: #fea255; }
+@property --dusk { syntax: '<color>'; inherits: true; initial-value: #0f5a53; }
+@property --dusk-deep { syntax: '<color>'; inherits: true; initial-value: #0a4640; }
+@property --accent-ink { syntax: '<color>'; inherits: true; initial-value: #17130f; }
+@property --teal-mark { syntax: '<color>'; inherits: true; initial-value: #fea255; }
+@property --field-line { syntax: '<color>'; inherits: true; initial-value: #8b7a69; }
+@property --bad { syntax: '<color>'; inherits: true; initial-value: #8c1d18; }
+@property --van-white { syntax: '<color>'; inherits: true; initial-value: #fffaf3; }
+@property --van-glass { syntax: '<color>'; inherits: true; initial-value: #a9d6cb; }
+@property --van-shine { syntax: '<color>'; inherits: true; initial-value: #e6f5f0; }
+@property --van-paint { syntax: '<color>'; inherits: true; initial-value: #fea255; }
+@property --van-paint-low { syntax: '<color>'; inherits: true; initial-value: #f58f3b; }
+@property --van-lamp { syntax: '<color>'; inherits: true; initial-value: #ffe28f; }
+@property --night { syntax: '<number>'; inherits: true; initial-value: 0; }
+html.theming {
+  transition: 1100ms cubic-bezier(0.45, 0, 0.3, 1);
+  transition-property: --orange, --orange-deep, --orange-light, --rust, --teal, --teal-deep, --teal-light, --ink, --ink-soft, --white, --line, --panel, --sunset, --dusk, --dusk-deep, --accent-ink, --teal-mark, --field-line, --bad, --van-white, --van-glass, --van-shine, --van-paint, --van-paint-low, --van-lamp, --night !important;
+}
+html.theming :not(.knob) { transition: none !important; }
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header) + 0.75rem);
+  color-scheme: light;
+}
+body {
+  font-family: var(--font);
+  font-size: var(--t-body);
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--white);
+  font-variation-settings: 'FLAR' 0;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: clip;
+}
+img, svg, video { display: block; max-width: 100%; }
+img { height: auto; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+:where(ul, ol):where([role='list']) { list-style: none; padding: 0; }
+
+h1, h2, h3 {
+  font-weight: 750;
+  font-variation-settings: 'FLAR' 100;
+  line-height: 1.02;
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+}
+h1 { font-size: var(--t-h1); }
+h2 { font-size: var(--t-h2); }
+h3 { font-size: var(--t-h3); line-height: 1.15; letter-spacing: -0.015em; }
+/* Greek accents need more air above than Latin capitals do */
+:lang(el) :is(h1, h2) { line-height: 1.08; letter-spacing: -0.02em; }
+p { text-wrap: pretty; }
+.lead { font-size: var(--t-lead); line-height: 1.45; }
+
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1.5px; }
+:focus-visible { outline: 3px solid var(--focus, var(--teal)); outline-offset: 3px; border-radius: 4px; }
+
+.wrap { width: 100%; max-width: calc(var(--wrap) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
+.section { padding-block: var(--section); }
+.on-teal { background: var(--dusk); color: var(--cream); --focus: var(--orange); --line: rgb(255 233 211 / 0.28); }
+.on-orange { background: var(--sunset); --focus: var(--ink); --line: color-mix(in srgb, var(--ink) 30%, transparent); }
+.on-peach { background: var(--orange-light); }
+.on-mint { background: var(--teal-light); }
+
+/* The bar floats, so pages start below it. A coloured first section runs up behind it. */
+main { padding-top: var(--header); }
+main > :is(.on-orange, .on-peach, .on-mint):first-child { margin-top: calc(-1 * var(--header)); border-top: var(--header) solid transparent; }
+
+.skip {
+  position: fixed; z-index: 100; top: 0.75rem; left: 0.75rem;
+  padding: 0.75rem 1.25rem; background: var(--ink); color: var(--white); border-radius: 999px;
+  transform: translateY(-200%);
+}
+.skip:focus { transform: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* One button, one text link. */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.6em;
+  min-height: 3.25rem; padding: 0.7rem 1.6rem;
+  border-radius: 0.875rem; background: var(--ink); color: var(--white);
+  font-weight: 600; line-height: 1.2; text-decoration: none; text-align: center;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease;
+}
+.btn:active { transform: scale(0.97); }
+.on-teal .btn { background: var(--orange); color: var(--accent-ink); }
+.btn[disabled] { opacity: 0.6; cursor: progress; }
+
+.more {
+  display: inline-flex; align-items: center; min-height: 2.75rem;
+  font-weight: 600; text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 calc(50% + 0.72em) / 100% 2px no-repeat;
+  transition: background-size 220ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { background: var(--teal); }
+  .on-teal .btn:hover { background: var(--bright); }
+  .more:hover { background-size: 0% 2px; background-position: 100% calc(50% + 0.72em); }
+}
+
+/* Photo frame: straight, with slightly rounded corners. */
+.window { display: block; overflow: hidden; border-radius: 1rem; background: var(--teal-light); }
+.window > img, .window > picture > img { width: 100%; height: 100%; object-fit: cover; }
+@media (hover: hover) and (pointer: fine) {
+  .window > img { transition: transform 500ms var(--ease-out); }
+  a:hover .window > img { transform: scale(1.03); }
+}
+
+/* Card for projects, workshops and news, after assets/inspo: a square-cornered picture, a small spaced label, a title.
+   On hover the picture gets a thin line and a hard, flat shadow, and the text takes the same colour. */
+.card { display: block; text-decoration: none; transition: color 120ms ease; }
+.card .pic { display: block; aspect-ratio: 5 / 4; background: var(--teal-light); box-shadow: 0 0 0 0 var(--rust), 0 0 0 0 var(--rust); transition: box-shadow 160ms var(--ease-out); }
+.card .pic img { width: 100%; height: 100%; object-fit: cover; }
+.card .label { margin-top: 1.15rem; font-size: 0.8125rem; font-weight: 600; line-height: 1.4; letter-spacing: 0.13em; text-transform: uppercase; }
+.card .title { margin-top: 0.3rem; font-size: var(--t-h3); line-height: 1.2; letter-spacing: -0.015em; }
+.card .when { margin-top: 0.3rem; font-size: var(--t-small); }
+.card:focus-visible { outline-offset: 0.75rem; }
+@media (hover: hover) and (pointer: fine) {
+  .card:hover { color: var(--rust); }
+  .card:hover .pic { box-shadow: 0 0 0 1px var(--rust), 5px 5px 0 1px var(--rust); }
+}
+
+/* Long-form text written in Markdown */
+.prose { max-width: 40rem; }
+.prose > * + * { margin-top: 1.1em; }
+.prose h2 { font-size: clamp(1.5rem, 2.4vw, 2rem); margin-top: 2em; line-height: 1.12; }
+.prose h2:first-child { margin-top: 0; }
+.prose ul, .prose ol { padding-left: 1.2em; }
+.prose li + li { margin-top: 0.4em; }
+.prose li::marker { color: var(--teal); }
+
+/* Pages crossfade; a photo that exists on both pages travels between them. */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 180ms; }
+::view-transition-group(*) { animation-duration: 420ms; animation-timing-function: var(--ease-in-out); }
+.site-header { view-transition-name: header; }
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  *, *::before, *::after { transition-property: opacity, background-color, color !important; scroll-behavior: auto !important; }
+  html.theming { transition-duration: 300ms; }
+}
+@media print { .site-header, .site-footer { display: none; } }
+
+/* The "turn off animations" button (lib/motion.ts). Last on purpose: it wins over everything above. */
+html[data-motion='off'], html[data-motion='off'] *, html[data-motion='off'] *::before, html[data-motion='off'] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

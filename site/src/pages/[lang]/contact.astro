@@ -1,0 +1,9 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Contact from '~/components/Contact.astro';
+import { langPaths, useText, type Lang } from '~/lib/i18n';
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const t = useText(lang);
+---
+<BaseLayout lang={lang} path="/contact" title={t.nav.contact} description={t.contact.lead}><Contact lang={lang} heading="h1" /></BaseLayout>

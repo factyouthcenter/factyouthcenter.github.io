@@ -1,0 +1,10 @@
+---
+// EU emblem, drawn to the official geometry. Check the grant agreement for the exact wording and lockup.
+const star = (cx: number, cy: number, r: number) =>
+  Array.from({ length: 10 }, (_, i) => {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5, q = i % 2 ? r * 0.382 : r;
+    return `${(cx + q * Math.cos(a)).toFixed(2)},${(cy + q * Math.sin(a)).toFixed(2)}`;
+  }).join(' ');
+const stars = Array.from({ length: 12 }, (_, i) => star(27 + 12 * Math.sin((i * Math.PI) / 6), 18 - 12 * Math.cos((i * Math.PI) / 6), 2));
+---
+<svg viewBox="0 0 54 36" width="72" height="48" aria-hidden="true"><rect width="54" height="36" fill="#039" />{stars.map((p) => <polygon points={p} fill="#fc0" />)}</svg>

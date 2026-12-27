@@ -1,0 +1,51 @@
+---
+import site from '~/data/site.json';
+import { pick, useText, type Lang } from '~/lib/i18n';
+import Social from './Social.astro';
+import Hours from './Hours.astro';
+interface Props { lang: Lang; heading?: 'h1' | 'h2'; }
+const { lang, heading: H = 'h2' } = Astro.props;
+const t = useText(lang).contact;
+const Sub = H === 'h1' ? 'h2' : 'h3';
+const q = encodeURIComponent(site.mapQuery);
+---
+<section class="section" id="contact">
+  <div class="wrap grid">
+    <div class="intro"><H>{t.title}</H><p class="lead">{t.lead}</p></div>
+    <div class="map on-mint" data-src={`https://www.google.com/maps?q=${q}&hl=${lang}&output=embed`} data-title={t.mapTitle}>
+      <button class="btn" type="button">{t.showMap}</button>
+      <p>{t.mapNote}</p>
+    </div>
+    <div class="details">
+      <div>
+        <Sub>{t.address}</Sub>
+        <p>{pick(site.address, lang)}<br />{pick(site.metro, lang)}</p>
+        <a class="more" href={`https://www.google.com/maps/search/?api=1&query=${q}`} rel="noopener">{t.openMap}</a>
+      </div>
+      <div><Sub>{t.hours}</Sub><Hours lang={lang} /></div>
+      <div><Sub>{t.email}</Sub><a class="mail" href={`mailto:${site.email}`}>{site.email}</a></div>
+      <div><Sub>{t.social}</Sub><Social /></div>
+    </div>
+  </div>
+</section>
+<style>
+  .grid { display: grid; grid-template-columns: 7fr 5fr; gap: clamp(2rem, 4vw, 3.5rem) clamp(1.5rem, 5vw, 5rem); }
+  .intro { grid-column: 1 / -1; display: grid; gap: 1rem; }
+  .map { min-height: 30rem; display: grid; place-content: center; justify-items: center; gap: 1rem; padding: 1.5rem; border-radius: 1.75rem; overflow: hidden; text-align: center; color: var(--teal-deep); }
+  .map[data-open] { padding: 0; place-content: stretch; }
+  .map :global(iframe) { width: 100%; height: 100%; min-height: 30rem; border: 0; }
+  .map p { max-width: 20rem; font-size: var(--t-small); }
+  .details { display: grid; gap: 1.75rem; align-content: space-between; }
+  .details :is(h2, h3) { line-height: 1.15; letter-spacing: -0.015em; margin-bottom: 0.4rem; font-size: var(--t-h3); }
+  .mail { font-size: var(--t-lead); font-weight: 600; min-height: 2.75rem; display: inline-flex; align-items: center; }
+  @media (max-width: 56rem) { .grid { grid-template-columns: 1fr; } .map, .map :global(iframe) { min-height: 20rem; } }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('.map').forEach((map) => {
+    map.querySelector('button')!.addEventListener('click', () => {
+      const f = document.createElement('iframe');
+      f.src = map.dataset.src!; f.title = map.dataset.title!; f.loading = 'lazy'; f.referrerPolicy = 'no-referrer-when-downgrade';
+      map.replaceChildren(f); map.setAttribute('data-open', ''); f.focus();
+    });
+  });
+</script>

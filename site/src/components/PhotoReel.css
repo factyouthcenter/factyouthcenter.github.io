@@ -1,0 +1,20 @@
+.reel { display: grid; gap: 1.25rem; min-width: 0; }
+.reel-stage { position: relative; aspect-ratio: 4 / 2.75; overflow: hidden; touch-action: pan-y; user-select: none; }
+.reel-item {
+  position: absolute; inset: 0 auto auto 50%; width: 64%; height: 100%; margin-left: -32%;
+  display: grid; align-items: center;
+  transition: transform 520ms var(--ease-in-out), opacity 520ms ease;
+}
+.reel-item .window { width: 100%; height: 100%; }
+.reel-item img { pointer-events: none; }
+.reel-item[data-pos='0'] { z-index: 2; }
+.reel-item[data-pos='-1'] { transform: translateX(-85%) scale(0.62); }
+.reel-item[data-pos='1'] { transform: translateX(85%) scale(0.62); }
+.reel-item[data-pos='before'] { transform: translateX(-140%) scale(0.62); opacity: 0; }
+.reel-item[data-pos='after'] { transform: translateX(140%) scale(0.62); opacity: 0; }
+.reel-bar { display: flex; align-items: center; gap: 1rem; }
+.reel-count { margin-left: auto; font-variant-numeric: tabular-nums; }
+.reel-play { min-height: 2.75rem; margin-right: auto; font-weight: 600; text-decoration: underline; text-underline-offset: 0.25em; }
+.reel-btn { display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 50%; background: var(--orange); color: var(--accent-ink); transition: transform 160ms var(--ease-out), background-color 160ms ease; }
+.reel-btn:active { transform: scale(0.95); }
+@media (hover: hover) and (pointer: fine) { .reel-btn:hover { background: var(--bright); } }

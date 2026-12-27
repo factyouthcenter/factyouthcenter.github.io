@@ -1,0 +1,20 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Van from '~/components/Van.astro';
+import { href, useText } from '~/lib/i18n';
+const el = useText('el'), en = useText('en');
+---
+<BaseLayout lang="el" title={el.notFound.title}>
+  <section class="on-orange"><div class="wrap">
+    <h1>{el.notFound.title}</h1><p class="lead">{el.notFound.lead}</p>
+    <p class="lead" lang="en">{en.notFound.title}. {en.notFound.lead}</p>
+    <p><a class="btn" href={href('el')}>{el.notFound.home}</a> <a class="btn" href={href('en')} lang="en">{en.notFound.home}</a></p>
+    <Van class="van" />
+  </div></section>
+</BaseLayout>
+<style>
+  .wrap { display: grid; gap: 1.5rem; justify-items: start; padding-top: clamp(3rem, 7vw, 6rem); }
+  p:has(.btn) { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .wrap :global(.van) { width: min(24rem, 80%); margin: 2rem 0 -2px auto; }
+  section { border-bottom: 5px solid var(--ink); }
+</style>

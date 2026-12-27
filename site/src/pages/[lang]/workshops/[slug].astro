@@ -1,0 +1,45 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import { LANGS, href, useText, type Lang } from '~/lib/i18n';
+import { getWorkshops, slugOf } from '~/lib/content';
+export async function getStaticPaths() {
+  return (await Promise.all(LANGS.map(async (lang) => (await getWorkshops(lang)).map((w) => ({ params: { lang, slug: slugOf(w.id) }, props: { w } }))))).flat();
+}
+const { w } = Astro.props;
+const lang = Astro.params.lang as Lang;
+const slug = Astro.params.slug;
+const t = useText(lang).workshops;
+const d = w.data;
+const { Content } = await render(w);
+const facts = [[t.facts.when, d.schedule], [t.facts.where, d.location ?? t.defaultPlace], [t.facts.who, d.audience], [t.facts.with, d.facilitator], [t.facts.join, d.howToJoin]].filter((f): f is [string, string] => Boolean(f[1]));
+---
+<BaseLayout lang={lang} path={`/workshops/${slug}`} title={d.title} description={d.summary} image={d.cover}>
+  <article class="wrap">
+    <div class="text">
+      <a class="more" href={href(lang, '/workshops')}>{t.back}</a>
+      <h1>{d.title}</h1>
+      <p class="lead">{d.summary}</p>
+    </div>
+    <span class="window" style={`view-transition-name: photo-${slug}`}><Image src={d.cover} alt={d.coverAlt} width={1000} height={900} widths={[480, 760, 1000, 1400]} sizes="(max-width: 56rem) 90vw, 40rem" fit="cover" loading="eager" fetchpriority="high" /></span>
+    <dl>{facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    <div class="more-text">
+      <div class="prose"><Content /></div>
+      {d.active ? <a class="btn" href={href(lang, '/contact')}>{t.ask}</a> : <p><a href={href(lang, '/workshops')}>{t.ended}</a></p>}
+    </div>
+  </article>
+</BaseLayout>
+<style>
+  article { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2rem, 5vw, 4.5rem); align-items: center; padding-block: clamp(1.25rem, 3vw, 2.5rem) var(--section); }
+  .text { display: grid; gap: 1.25rem; justify-items: start; }
+  .text h1 { font-size: clamp(min(2.5rem, 11vw), 5.6vw, 5rem); }
+  .window { aspect-ratio: 10 / 9; }
+  dl, .more-text { align-self: start; }
+  dl div { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding-block: 0.8rem; border-bottom: 1.5px solid var(--line); }
+  dt { color: var(--ink-soft); }
+  dd { margin: 0; font-weight: 600; }
+  .more-text { display: grid; gap: 2rem; justify-items: start; }
+  @media (max-width: 56rem) { article { grid-template-columns: 1fr; } }
+  @media (max-width: 40rem) { dl div { grid-template-columns: 1fr; gap: 0; } }
+</style>

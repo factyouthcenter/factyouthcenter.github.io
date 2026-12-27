@@ -1,0 +1,69 @@
+---
+// A cut-out portrait that pops out of a funky two-colour shape (after assets/inspo/meet-the-team-inspo.png).
+import { Image } from 'astro:assets';
+interface Props { name: string; role: string; shape: number; photo?: ImageMetadata; photoAlt?: string; }
+const { name, role, shape, photo, photoAlt } = Astro.props;
+const n = (shape - 1) % 6;
+const id = `team-${n + 1}`;
+// Every shape is 340 x 262 and ends in the same full-width base, where the person is cut off.
+// [colour, colour that sprays over it, direction of the spray]
+const paint = [
+  ['#ffd76e', '#f0704a', [0, 1, 1, 0]],
+  ['#7fcdbb', '#ffe9d3', [0, 0, 1, 1]],
+  ['#fea255', '#e4573d', [0, 0.2, 1, 0.8]],
+  ['#ffc2ae', '#7fcdbb', [1, 0, 0, 1]],
+  ['#ffd76e', '#4fb09f', [0, 0, 0.4, 1]],
+  ['#ffe9d3', '#fea255', [1, 0.1, 0, 0.9]],
+] as const;
+const [base, spray, [x1, y1, x2, y2]] = paint[n];
+/** Rounds the corners of a polygon; mirrored left to right so only one side is written down. */
+const blob = (side: number[][], r: number) => {
+  const p = [...side, ...side.map(([x, y]) => [340 - x, y]).reverse()];
+  return p.map((c, i) => {
+    const a = p[(i + p.length - 1) % p.length], b = p[(i + 1) % p.length];
+    const cut = (q: number[]) => { const d = Math.hypot(q[0] - c[0], q[1] - c[1]), k = Math.min(r, d / 2) / d; return `${(c[0] + (q[0] - c[0]) * k).toFixed(1)} ${(c[1] + (q[1] - c[1]) * k).toFixed(1)}`; };
+    return `${i ? 'L' : 'M'}${cut(a)}Q${c[0]} ${c[1]} ${cut(b)}`;
+  }).join('') + 'Z';
+};
+const BASE = [[340, 196], [340, 262]];
+---
+<li class="member">
+  <div class="frame">
+    <svg viewBox="0 0 340 262" aria-hidden="true">
+      <defs>
+        <clipPath id={`${id}-clip`}>
+          {n === 0 && <path d="M26 0H314Q340 0 340 28C340 88 317 96 317 138C317 178 340 184 340 226V236Q340 262 314 262H26Q0 262 0 236V226C0 184 23 178 23 138C23 96 0 88 0 28Q0 0 26 0Z" />}
+          {n === 1 && <path d={blob([[306, 0], [306, 40], [340, 40], [340, 102], [312, 128], [340, 160], ...BASE], 20)} />}
+          {n === 2 && <path d={blob([[204, 26], [252, 0], [262, 34], [330, 14], [306, 76], [340, 84], [316, 134], [340, 168], ...BASE], 12)} />}
+          {n === 3 && <path d="M170 0C236 0 268 14 280 52C290 86 340 78 340 142V236Q340 262 314 262H26Q0 262 0 236V142C0 78 50 86 60 52C72 14 104 0 170 0Z" />}
+          {n === 4 && <><rect x="44" y="0" width="252" height="262" rx="34" /><circle cx="296" cy="52" r="44" /><circle cx="44" cy="52" r="44" /><circle cx="296" cy="135" r="44" /><circle cx="44" cy="135" r="44" /><rect x="0" y="180" width="340" height="82" rx="26" /></>}
+          {n === 5 && <path d={blob([[250, 0], [262, 46], [322, 46], [322, 104], [340, 132], ...BASE], 24)} />}
+        </clipPath>
+        <linearGradient id={`${id}-fade`} x1={x1} y1={y1} x2={x2} y2={y2}><stop offset="0.22" stop-color="#000" stop-opacity="0" /><stop offset="0.78" stop-color="#000" /></linearGradient>
+        {/* The grain: noise decides, dot by dot, which of the two colours wins. */}
+        <filter id={`${id}-grain`} x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed={n + 3} />
+          <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.6 0 0 0 -0.8" result="noise" />
+          <feComposite in="SourceAlpha" in2="noise" operator="arithmetic" k2="1" k3="1" k4="-0.5" />
+          <feComponentTransfer result="dots"><feFuncA type="linear" slope="7" intercept="-3" /></feComponentTransfer>
+          <feFlood flood-color={spray} /><feComposite in2="dots" operator="in" />
+        </filter>
+      </defs>
+      <g clip-path={`url(#${id}-clip)`}><path fill={base} d="M0 0h340v262H0Z" /><path fill={`url(#${id}-fade)`} filter={`url(#${id}-grain)`} d="M0 0h340v262H0Z" /></g>
+    </svg>
+    <div class="person">
+      {photo ? <Image src={photo} alt={photoAlt ?? name} width={850} height={800} widths={[340, 520, 850]} sizes="(max-width: 48rem) 45vw, 25rem" /> : <span aria-hidden="true">{name[0]}</span>}
+    </div>
+  </div>
+  <h3>{name}</h3>
+  <p>{role}</p>
+</li>
+<style>
+  .frame { position: relative; aspect-ratio: 340 / 320; margin-bottom: 1.25rem; }
+  svg { position: absolute; inset: auto 0 0; width: 100%; height: auto; }
+  .person { position: absolute; inset: 0; overflow: hidden; border-radius: 0 0 7.6% 7.6% / 0 0 8.1% 8.1%; }
+  .person :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+  .person span { position: absolute; inset: 18% 0 0; display: grid; place-items: center; font-size: 6rem; font-weight: 750; color: #0a4640; }
+  h3 { font-size: clamp(1.25rem, 2.1vw, 1.75rem); color: var(--bright); }
+  p { margin-top: 0.35rem; font-weight: 600; color: var(--orange); }
+</style>

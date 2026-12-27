@@ -1,0 +1,50 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import PageHead from '~/components/PageHead.astro';
+import Sticker, { type StickerName } from '~/components/Sticker.astro';
+import { href, langPaths, useText, type Lang } from '~/lib/i18n';
+import { getWorkshops, slugOf } from '~/lib/content';
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const t = useText(lang).workshops;
+const all = await getWorkshops(lang);
+const active = all.filter((w) => w.data.active), past = all.filter((w) => !w.data.active);
+const icon: Record<string, StickerName> = { theater: 'masks', art: 'hands', discussion: 'peace', other: 'note' };
+const groups = (['theater', 'art', 'discussion', 'other'] as const).map((c) => ({ c, list: active.filter((w) => w.data.category === c) })).filter((g) => g.list.length);
+---
+<BaseLayout lang={lang} path="/workshops" title={t.title} description={t.lead}>
+  <PageHead title={t.title} lead={t.lead} tone="on-mint" />
+  <div class="wrap groups">
+    {!active.length && <p class="lead">{t.none} <a href={href(lang, '/ideas')}>{t.noneCta}</a></p>}
+    {groups.map((g) => (
+      <section>
+        <h2><Sticker name={icon[g.c]} />{t.cats[g.c]}</h2>
+        <ul role="list">
+          {g.list.map((w) => (
+            <li><a class="card" href={href(lang, `/workshops/${slugOf(w.id)}`)}>
+              <span class="pic" style={`view-transition-name: photo-${slugOf(w.id)}`}><Image src={w.data.cover} alt={w.data.coverAlt} width={560} height={448} widths={[280, 420, 560, 760]} sizes="(max-width: 40rem) 90vw, 20rem" fit="cover" /></span>
+              <div><p class="label">{w.data.schedule}</p><h3>{w.data.title}</h3><p>{w.data.summary}</p></div>
+            </a></li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    {past.length > 0 && <section class="past"><h2>{t.past}</h2><ul role="list">{past.map((w) => <li><a class="card" href={href(lang, `/workshops/${slugOf(w.id)}`)}><div><p class="label">{w.data.schedule}</p><h3>{w.data.title}</h3></div></a></li>)}</ul></section>}
+  </div>
+</BaseLayout>
+<style>
+  .groups { padding-block: clamp(1rem, 2vw, 2rem) var(--section); }
+  section { display: grid; grid-template-columns: 4fr 8fr; gap: 1.5rem clamp(1.5rem, 4vw, 4rem); padding-block: clamp(2rem, 4vw, 3.5rem); }
+  section + section { border-top: 1.5px solid var(--line); }
+  h2 { display: flex; align-items: center; gap: 0.9rem; align-self: start; font-size: clamp(1.75rem, 3vw, 2.5rem); }
+  h2 :global(.sticker) { width: 2.25rem; height: 2.25rem; color: var(--orange-deep); }
+  ul { display: grid; gap: clamp(2rem, 3.5vw, 3rem); }
+  a { text-decoration: none; }
+  li > a { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1.25rem clamp(1.25rem, 2.5vw, 2.25rem); align-items: center; }
+  .past li > a { grid-template-columns: 1fr; min-height: 2.75rem; }
+  .label { margin-top: 0; }
+  h3 { margin: 0.35rem 0 0.6rem; font-size: clamp(1.375rem, 2.2vw, 1.875rem); }
+  @media (max-width: 56rem) { section { grid-template-columns: 1fr; } }
+  @media (max-width: 40rem) { li > a { grid-template-columns: 1fr; } }
+</style>

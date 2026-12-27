@@ -1,0 +1,83 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Gallery from '~/components/Gallery';
+import LiteYouTube from '~/components/LiteYouTube.astro';
+import EuEmblem from '~/components/EuEmblem.astro';
+import { LANGS, href, useText, type Lang } from '~/lib/i18n';
+import { getProjects, projectDates, slugOf } from '~/lib/content';
+import { sized } from '~/lib/photos';
+export async function getStaticPaths() {
+  const all = await Promise.all(LANGS.map(async (lang) => {
+    const list = await getProjects(lang);
+    return list.map((p, i) => ({ params: { lang, slug: slugOf(p.id) }, props: { p, next: list[(i + 1) % list.length] } }));
+  }));
+  return all.flat();
+}
+const { p, next } = Astro.props;
+const lang = Astro.params.lang as Lang;
+const slug = Astro.params.slug;
+const text = useText(lang);
+const t = text.projects;
+const d = p.data;
+const { Content } = await render(p);
+const photos = await Promise.all(d.gallery.map(async (g) => {
+  const full = await sized(g.image, [1600]);
+  return { thumb: (await sized(g.image, [720], 5 / 4)).src, full: full.src, alt: g.alt, width: full.width, height: full.height };
+}));
+const facts = [
+  [t.facts.dates, projectDates(d, lang)],
+  [t.facts.place, d.location],
+  [t.facts.partners, d.partners.join(', ')],
+  [t.facts.status, t.status[d.status]],
+].filter((f): f is [string, string] => Boolean(f[1]));
+---
+<BaseLayout lang={lang} path={`/projects/${slug}`} title={d.title} description={d.summary} image={d.cover}>
+  <article>
+    <header class="wrap top">
+      <a class="more" href={href(lang, '/projects')}>{t.back}</a>
+      <h1>{d.title}</h1>
+      <p class="lead">{d.summary}</p>
+    </header>
+    <div class="wrap">
+      <span class="window cover" style={`view-transition-name: photo-${slug}`}>
+        <Image src={d.cover} alt={d.coverAlt} width={1600} height={800} widths={[640, 1100, 1600]} sizes="(max-width: 84rem) 92vw, 80rem" fit="cover" loading="eager" fetchpriority="high" />
+      </span>
+    </div>
+    <div class="wrap body">
+      <dl>
+        <div><dt>{t.facts.type}</dt><dd>{t.types[d.type]}</dd></div>
+        {facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+      </dl>
+      <div>
+        <div class="prose"><Content /></div>
+        {d.status === 'upcoming' && <div class="apply on-peach"><p class="lead">{t.applyLead}</p><a class="btn" href={d.applyUrl ?? href(lang, '/contact')}>{t.apply}</a></div>}
+      </div>
+    </div>
+    {d.youtubeUrl && <section class="wrap block"><h2>{t.video}</h2><LiteYouTube url={d.youtubeUrl} poster={d.gallery[0]?.image ?? d.cover} label={t.playVideo} note={t.videoNote} title={d.title} /></section>}
+    {photos.length > 0 && <section class="wrap block"><h2>{t.photos}</h2><Gallery client:visible photos={photos} text={{ open: t.openPhoto, close: text.close, prev: text.reel.prev, next: text.reel.next, of: text.reel.of }} /></section>}
+    {d.erasmusFunded && <div class="wrap funded"><EuEmblem /><p>{t.funded}</p></div>}
+  </article>
+  <a class="next on-teal" href={href(lang, `/projects/${slugOf(next.id)}`)}><span class="wrap"><span>{t.next}</span><strong>{next.data.title}</strong></span></a>
+</BaseLayout>
+<style>
+  .top { display: grid; gap: 1rem; justify-items: start; padding-block: clamp(1.25rem, 3vw, 2.5rem) clamp(1.75rem, 3.5vw, 3rem); }
+  .top h1 { max-width: 13em; }
+  .top .lead { max-width: 38rem; }
+  .cover { aspect-ratio: 2 / 1; }
+  .body { display: grid; grid-template-columns: 4fr 8fr; gap: 2.5rem clamp(1.5rem, 4vw, 4rem); padding-block: clamp(2.5rem, 5vw, 4.5rem); }
+  dl { align-self: start; }
+  dl div { padding-block: 0.8rem; border-bottom: 1.5px solid var(--line); }
+  dt { font-size: var(--t-small); color: var(--ink-soft); }
+  dd { margin: 0; font-weight: 600; }
+  .apply { display: grid; gap: 1.25rem; justify-items: start; max-width: 40rem; margin-top: 2.5rem; padding: clamp(1.5rem, 3vw, 2.25rem); border-radius: 1.75rem; }
+  .block { padding-bottom: clamp(3rem, 6vw, 5rem); }
+  .block h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); margin-bottom: 1.5rem; }
+  .funded { display: flex; align-items: center; gap: 1rem; padding-bottom: clamp(3rem, 6vw, 5rem); font-weight: 600; }
+  .next { display: block; text-decoration: none; }
+  .next .wrap { display: grid; gap: 0.4rem; padding-block: clamp(2.5rem, 5vw, 4rem); }
+  .next strong { font-size: var(--t-h2); font-weight: 750; font-variation-settings: 'FLAR' 100; line-height: 1.08; letter-spacing: -0.02em; }
+  @media (hover: hover) and (pointer: fine) { .next strong { transition: transform 260ms var(--ease-out); } .next:hover strong { transform: translateX(0.5rem); } }
+  @media (max-width: 56rem) { .body { grid-template-columns: 1fr; } .cover { aspect-ratio: 4 / 3; } }
+</style>

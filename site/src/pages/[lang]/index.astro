@@ -1,0 +1,137 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Hero from '~/components/Hero.astro';
+import PhotoReel from '~/components/PhotoReel';
+import IdeaForm from '~/components/IdeaForm.astro';
+import Contact from '~/components/Contact.astro';
+import Van from '~/components/Van.astro';
+import Sticker, { type StickerName } from '~/components/Sticker.astro';
+import { href, langPaths, useText, type Lang } from '~/lib/i18n';
+import { formatRange, getProjects, getWorkshops, slugOf } from '~/lib/content';
+import { sized } from '~/lib/photos';
+import { reel } from '~/data/reel';
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const t = useText(lang);
+
+const projects = await getProjects(lang);
+const featured = projects.filter((p) => p.data.featured).slice(0, 4);
+const workshops = (await getWorkshops(lang)).filter((w) => w.data.active).slice(0, 3);
+const call = projects.find((p) => p.data.status === 'upcoming');
+const icon: Record<string, StickerName> = { art: 'hands', theater: 'masks', discussion: 'peace', other: 'note' };
+const photos = await Promise.all(reel.map(async (r) => ({ ...(await sized(r.image, [480, 800, 1100], 4 / 3.4)), alt: r.alt[lang] })));
+const rows = [
+  ...workshops.map((w) => ({ to: `/workshops/${slugOf(w.id)}`, title: w.data.title, when: w.data.schedule, who: w.data.audience, icon: icon[w.data.category] })),
+  ...(call ? [{ to: `/projects/${slugOf(call.id)}`, title: call.data.title, when: formatRange(call.data.startDate, call.data.endDate, lang), who: t.home.openCall, icon: 'flower' as const }] : []),
+];
+---
+<BaseLayout lang={lang} title={t.home.title} description={t.home.description}>
+  <Hero lang={lang} />
+
+  <section class="section">
+    <div class="wrap on">
+      <div class="on-head"><h2>{t.home.onTitle}</h2><a class="more" href={href(lang, '/workshops')}>{t.home.onAll}</a></div>
+      <ul role="list">
+        {rows.map((r) => (
+          <li><a href={href(lang, r.to)}>
+            <span class="dot"><Sticker name={r.icon} /></span>
+            <h3>{r.title}</h3><p class="when">{r.when}</p><p class="who">{r.who}</p>
+          </a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section on-teal">
+    <div class="wrap about">
+      <div class="text">
+        <h2>{t.home.aboutTitle}</h2>
+        {t.home.about.map((p) => <p>{p}</p>)}
+        <a class="btn" href={href(lang, '/about')}>{t.home.aboutMore}</a>
+      </div>
+      <PhotoReel client:visible photos={photos} text={{ ...t.reel }} />
+    </div>
+  </section>
+
+  <section class="section trips">
+    <div class="wrap">
+      <div class="trips-head"><h2>{t.home.projectsTitle}</h2><a class="more" href={href(lang, '/projects')}>{t.home.projectsAll}</a></div>
+      <ul role="list">
+        {featured.map((p) => (
+          <li><a class="card" href={href(lang, `/projects/${slugOf(p.id)}`)}>
+            <span class="pic" style={`view-transition-name: photo-${slugOf(p.id)}`}>
+              <Image src={p.data.cover} alt={p.data.coverAlt} width={640} height={512} widths={[320, 480, 640, 900]} sizes="(max-width: 40rem) 46vw, (max-width: 64rem) 46vw, 19rem" fit="cover" />
+            </span>
+            <p class="label">{p.data.location}</p><h3 class="title">{p.data.title}</h3>
+          </a></li>
+        ))}
+      </ul>
+    </div>
+    <div class="road" aria-hidden="true"><Van class="driver" /></div>
+  </section>
+
+  <section class="section on-peach">
+    <div class="wrap idea">
+      <div class="text">
+        <h2>{t.idea.title}</h2>
+        <p class="lead">{t.idea.lead}</p>
+        <div><h3>{t.idea.nextTitle}</h3><p>{t.idea.next}</p></div>
+      </div>
+      <IdeaForm lang={lang} />
+    </div>
+  </section>
+
+  <Contact lang={lang} />
+</BaseLayout>
+<style>
+  .on { display: grid; grid-template-columns: 4fr 8fr; gap: 2rem clamp(1.5rem, 4vw, 4rem); align-items: start; }
+  .on-head { display: grid; gap: 1rem; justify-items: start; }
+  .on li { border-bottom: 1.5px solid var(--line); }
+  .on li:first-child { border-top: 1.5px solid var(--line); }
+  .on a:not(.more) { display: grid; grid-template-columns: auto minmax(0, 1.25fr) minmax(0, 1.2fr) minmax(0, 0.8fr); gap: 0.25rem 1.25rem; align-items: center; min-height: 5.5rem; padding-block: 0.9rem; text-decoration: none; }
+  .on .dot { display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 50%; background: var(--orange); color: var(--accent-ink); transition: background-color 180ms ease, color 180ms ease; }
+  .on .who { color: var(--ink-soft); }
+
+  .about { display: grid; grid-template-columns: 5fr 7fr; gap: 2.5rem clamp(2rem, 5vw, 5rem); align-items: center; }
+  .about .text { display: grid; gap: 1.25rem; justify-items: start; }
+  .about .text .btn { margin-top: 0.75rem; }
+
+  .trips { padding-bottom: 0; }
+  .trips-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2rem; margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+  .trips-head h2 { max-width: 13em; }
+  .trips ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.75rem 2rem; }
+
+  /* The van drives along the road to the ideas section as the page scrolls. */
+  .road { overflow: clip; margin-top: clamp(3rem, 6vw, 5.5rem); border-bottom: 5px solid var(--ink); padding-inline: var(--gutter); }
+  .road :global(.driver) { width: clamp(9rem, 17vw, 15rem); margin-left: auto; margin-bottom: -2px; }
+  /* The timeline goes through a variable: the CSS minifier otherwise folds it into the
+     animation shorthand, which browsers reject. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .road { padding-inline: 0; }
+      .road :global(.driver) { margin-left: 0; --timeline: view(); animation: drive linear both; animation-timeline: var(--timeline); }
+    }
+  }
+  /* Animations off: the van is parked at the end of the road. */
+  :global([data-motion='off']) .road { padding-inline: var(--gutter); }
+  :global([data-motion='off']) .road :global(.driver) { margin-left: auto; }
+  @keyframes drive { from { transform: translateX(-100%); } to { transform: translateX(100vw); } }
+
+  .idea { display: grid; grid-template-columns: 5fr 7fr; gap: 2.5rem clamp(2rem, 6vw, 6rem); align-items: start; }
+  .idea .text { display: grid; gap: 1.5rem; }
+  .idea h3 { margin-bottom: 0.5rem; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .on a:not(.more):hover .dot { background: var(--teal); color: var(--teal-mark); }
+    .on a:not(.more):hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.15em; }
+  }
+  @media (max-width: 64rem) { .trips ul { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 40rem) { .trips ul { gap: 2rem 1.25rem; } }
+  @media (max-width: 56rem) {
+    .on, .about, .idea { grid-template-columns: 1fr; }
+    .on a:not(.more) { grid-template-columns: auto 1fr; }
+    .on a:not(.more) > :not(.dot) { grid-column: 2; }
+    .on .dot { grid-row: 1 / 4; }
+  }
+</style>

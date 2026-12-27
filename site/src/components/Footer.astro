@@ -1,0 +1,64 @@
+---
+import site from '~/data/site.json';
+import { href, pick, useText, type Lang } from '~/lib/i18n';
+import Van from './Van.astro';
+import EuEmblem from './EuEmblem.astro';
+import Social from './Social.astro';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const t = useText(lang);
+const links: [string, string][] = [
+  [t.nav.about, '/about'], [t.nav.center, '/youth-center'], [t.nav.projects, '/projects'], [t.nav.workshops, '/workshops'],
+  [t.nav.news, '/news'], [t.nav.idea, '/ideas'], [t.nav.contact, '/contact'], [t.nav.privacy, '/privacy'],
+];
+---
+<footer class="site-footer on-orange">
+  <div class="wrap">
+    <div class="top">
+      <div class="who">
+        <Van class="van" />
+        <p>{pick(site.address, lang)}<br /><a href={`mailto:${site.email}`}>{site.email}</a></p>
+        <Social />
+      </div>
+      <nav aria-label={t.footer.pages}>
+        <ul role="list">{links.map(([label, p]) => <li><a href={href(lang, p)}>{label}</a></li>)}</ul>
+      </nav>
+      <div class="eu"><EuEmblem /><p>{t.footer.funding}</p></div>
+    </div>
+    <div class="legal">
+      <p>© {new Date().getFullYear()} {site.orgName}. {t.footer.rights} <a href={href(lang, '/photo-credits')}>{t.footer.credits}</a></p>
+      <a class="to-top" href="#top">{t.footer.top}
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 14V2.5M3 7.5l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </a>
+    </div>
+  </div>
+</footer>
+<style>
+  .site-footer { padding-block: clamp(3rem, 6vw, 5rem) 1.25rem; }
+  .top { display: grid; gap: 2.5rem; grid-template-columns: 4fr 5fr 3fr; align-items: start; }
+  .who { display: grid; gap: 1.25rem; justify-items: start; }
+  .van { width: 9rem; }
+  nav ul { columns: 2; column-gap: 2rem; }
+  nav a, .who a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 500; text-decoration: none; }
+  .who p a { min-height: 2rem; }
+  .eu { display: grid; gap: 1rem; font-size: var(--t-small); line-height: 1.45; }
+  .legal { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 2rem; margin-top: clamp(2.5rem, 5vw, 4rem); padding-top: 0.75rem; border-top: 2px solid var(--ink); font-size: var(--t-small); }
+  .legal p a { display: inline-flex; align-items: center; min-height: 2.75rem; margin-left: 0.75rem; }
+  .to-top { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; font-weight: 600; text-decoration: none; }
+  .to-top svg { transition: transform 180ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) {
+    nav a:hover, .who p a:hover, .to-top:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+    .to-top:hover svg { transform: translateY(-3px); }
+  }
+  @media (max-width: 60rem) { .top { grid-template-columns: 1fr 1fr; } .eu { grid-column: 1 / -1; grid-template-columns: auto 1fr; align-items: center; } }
+  @media (max-width: 40rem) { .top { grid-template-columns: 1fr; } }
+</style>
+<script>
+  import { isCalm } from '~/lib/motion';
+  // Smooth on click only, so in-page links and the keyboard stay instant.
+  document.querySelector('.to-top')!.addEventListener('click', (e) => {
+    e.preventDefault();
+    scrollTo({ top: 0, behavior: isCalm() ? 'auto' : 'smooth' });
+    document.querySelector<HTMLElement>('.site-header .logo')?.focus({ preventScroll: true });
+  });
+</script>

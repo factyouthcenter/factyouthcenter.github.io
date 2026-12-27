@@ -1,0 +1,183 @@
+---
+import { href, useText, type Lang } from '~/lib/i18n';
+import Van from './Van.astro';
+import Wordmark from './Wordmark.astro';
+import ThemeSwitch from './ThemeSwitch.astro';
+import MotionSwitch from './MotionSwitch.astro';
+interface Props { lang: Lang; path: string; }
+const { lang, path } = Astro.props;
+const t = useText(lang);
+const other: Lang = lang === 'el' ? 'en' : 'el';
+const is = (p: string) => (path === p ? 'page' : path.startsWith(p + '/') ? 'true' : undefined);
+const sub = [
+  { label: t.nav.allProjects, to: href(lang, '/projects') },
+  { label: t.nav.european, to: `${href(lang, '/projects')}?where=european` },
+  { label: t.nav.local, to: `${href(lang, '/projects')}?where=local` },
+];
+const before = [{ label: t.nav.about, p: '/about' }, { label: t.nav.center, p: '/youth-center' }];
+const after = [{ label: t.nav.workshops, p: '/workshops' }, { label: t.nav.news, p: '/news' }, { label: t.nav.contact, p: '/contact' }];
+---
+<header class="site-header">
+  <div class="wrap"><div class="bar">
+    <a class="logo" href={href(lang)} aria-label={`FACT, ${t.nav.home}`} aria-current={path === '' ? 'page' : undefined}>
+      <Van class="logo-van" /><Wordmark class="logo-word" />
+    </a>
+    <nav class="desk" aria-label={t.menu}>
+      <ul role="list">
+        {before.map((l) => <li><a class="link" href={href(lang, l.p)} aria-current={is(l.p)}>{l.label}</a></li>)}
+        <li class="has-sub">
+          <a class="link" href={href(lang, '/projects')} aria-expanded="false" aria-controls="sub-projects" aria-current={is('/projects')}>
+            {t.nav.projects}
+            <svg viewBox="0 0 12 8" width="11" height="8" aria-hidden="true"><path d="M1.5 1.5 6 6l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </a>
+          <ul role="list" class="sub" id="sub-projects">
+            {sub.map((l) => <li><a href={l.to}>{l.label}</a></li>)}
+          </ul>
+        </li>
+        {after.map((l) => <li><a class="link" href={href(lang, l.p)} aria-current={is(l.p)}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+    <a class="btn idea" href={href(lang, '/ideas')}>{t.nav.idea}</a>
+    <a class="lang" href={href(other, path)} hreflang={other} lang={other} aria-label={t.switchTo}>
+      <span class:list={[{ on: lang === 'el' }]}>ΕΛ</span><span class:list={[{ on: lang === 'en' }]}>EN</span>
+    </a>
+    <button class="burger" type="button" aria-haspopup="dialog" aria-controls="menu">{t.menu}</button>
+  </div><MotionSwitch {...t.motion} /></div>
+  <ThemeSwitch label={t.theme} />
+</header>
+
+<dialog class="menu" id="menu" aria-label={t.menu}>
+  <div class="wrap"><div class="bar">
+    <a class="logo" href={href(lang)} aria-label={`FACT, ${t.nav.home}`}><Van class="logo-van" /><Wordmark class="logo-word" /></a>
+    <button class="burger" type="button" data-close>{t.close}</button>
+  </div><MotionSwitch {...t.motion} /></div>
+  <ThemeSwitch label={t.theme} />
+  <nav class="wrap" aria-label={t.menu}>
+    <ul role="list">
+      {before.map((l) => <li><a href={href(lang, l.p)} aria-current={is(l.p)}>{l.label}</a></li>)}
+      <li>
+        <a href={sub[0].to} aria-current={is('/projects')}>{t.nav.projects}</a>
+        <ul role="list" class="nested">{sub.slice(1).map((l) => <li><a href={l.to}>{l.label}</a></li>)}</ul>
+      </li>
+      {after.map((l) => <li><a href={href(lang, l.p)} aria-current={is(l.p)}>{l.label}</a></li>)}
+    </ul>
+    <a class="btn" href={href(lang, '/ideas')}>{t.nav.idea}</a>
+    <MotionSwitch {...t.motion} text />
+  </nav>
+</dialog>
+
+<style>
+  /* A panel that floats over the page, on the same edges as the content. */
+  .site-header { position: fixed; inset: 0.75rem 0 auto; z-index: 20; pointer-events: none; }
+  .bar { display: flex; align-items: center; gap: clamp(0.75rem, 1.4vw, 1.5rem); height: 4rem; padding: 0 0.625rem 0 1.125rem; background: var(--panel); border-radius: 1.25rem; box-shadow: 0 0 0 1px rgb(23 19 15 / 0.07), 0 0.75rem 2rem -0.75rem rgb(23 19 15 / 0.22); pointer-events: auto; }
+  /* The switch sits in the top right corner, just outside the edge of the content. */
+  .site-header > :global(.theme-switch), .menu > :global(.theme-switch) { position: absolute; top: 0; right: calc(max(var(--gutter), (100% - var(--wrap)) / 2) - 3.375rem); }
+  .menu > :global(.theme-switch) { top: 0.75rem; }
+  /* The animations button stands between the bar and the switch; --room is the space the bar leaves. */
+  .site-header, .menu { --room: 0rem; }
+  :global([data-js]) .site-header, :global([data-js]) .menu { --room: 3.375rem; }
+  .bar { margin-right: var(--room); }
+  .wrap:has(> .bar) { position: relative; }
+  .wrap > :global(.as-icon) { position: absolute; top: 0; right: var(--gutter); }
+  .logo { display: flex; align-items: center; gap: 0.7rem; min-height: 2.75rem; margin-right: auto; text-decoration: none; }
+  .logo-van, .logo-word { width: 3.6rem; }
+  .desk > ul { display: flex; align-items: center; gap: clamp(0.9rem, 1.5vw, 1.5rem); }
+  .link {
+    display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem;
+    font-size: 1rem; font-weight: 500; text-decoration: none; white-space: nowrap;
+    background: linear-gradient(currentColor, currentColor) 0 calc(50% + 0.75em) / 0% 2px no-repeat;
+    transition: background-size 200ms var(--ease-out);
+  }
+  .link[aria-current] { background-size: 100% 2px; }
+  .link svg { transition: transform 160ms var(--ease-out); }
+  .has-sub { position: relative; }
+  .sub {
+    position: absolute; top: calc(100% + 1rem); left: -1rem; min-width: 15rem; padding: 0.5rem;
+    background: var(--panel); border-radius: 1rem; box-shadow: 0 0 0 1px var(--line), 0 1rem 2rem -1rem rgb(23 19 15 / 0.25);
+    visibility: hidden; opacity: 0; transform: translateY(-4px) scale(0.98); transform-origin: 2.5rem 0;
+    transition: opacity 120ms ease, transform 120ms var(--ease-out), visibility 0s 120ms;
+  }
+  .sub::before { content: ''; position: absolute; inset: -1rem 0 100%; } /* keeps the pointer inside on its way down */
+  [aria-expanded='true'] + .sub { visibility: visible; opacity: 1; transform: none; transition: opacity 160ms ease, transform 180ms var(--ease-out), visibility 0s; }
+  [aria-expanded='true'] svg { transform: rotate(180deg); }
+  .sub a { display: flex; align-items: center; min-height: 2.75rem; padding: 0 0.9rem; border-radius: 0.6rem; font-size: 1rem; font-weight: 500; text-decoration: none; white-space: nowrap; }
+  .idea { order: 1; min-height: 2.75rem; padding: 0.5rem 1.2rem; font-size: 1rem; white-space: nowrap; }
+  .lang { display: flex; gap: 0.5rem; align-items: center; min-height: 2.75rem; min-width: 2.75rem; font-size: 0.9375rem; font-weight: 500; text-decoration: none; color: var(--ink-soft); }
+  .lang .on { color: var(--ink); font-weight: 700; box-shadow: 0 2px 0 var(--orange); }
+  .burger { display: none; min-height: 2.75rem; padding: 0 1.1rem; order: 2; border-radius: 0.875rem; background: var(--ink); color: var(--white); font-weight: 600; font-size: 1rem; transition: transform 160ms var(--ease-out); }
+  .burger:active { transform: scale(0.97); }
+
+  .menu { width: 100%; max-width: none; height: 100dvh; max-height: none; border: 0; padding: 0.75rem 0 0; margin: 0; background: var(--sunset); color: var(--ink); overscroll-behavior: contain; --focus: var(--ink); }
+  .menu nav { display: grid; gap: 2rem; padding-block: 1.75rem 3rem; }
+  .menu nav > ul > li { border-top: 2px solid var(--ink); }
+  .menu nav > ul > li:last-child { border-bottom: 2px solid var(--ink); }
+  .menu nav > ul > li > a { display: flex; align-items: center; min-height: 3.75rem; font-size: 1.75rem; font-weight: 750; font-variation-settings: 'FLAR' 100; letter-spacing: -0.02em; text-decoration: none; }
+  .menu [aria-current] { text-decoration: underline !important; text-decoration-thickness: 3px !important; }
+  .nested { padding-bottom: 0.6rem; }
+  .nested a { display: flex; align-items: center; min-height: 2.75rem; font-weight: 500; text-decoration: none; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .link:hover { background-size: 100% 2px; }
+    .sub a:hover { background: var(--orange-light); }
+    .logo:hover .logo-van { transform: translateX(5px); }
+    .logo-van { transition: transform 260ms var(--ease-out); }
+    .lang:hover { color: var(--ink); }
+  }
+  @media (max-width: 77.99rem) {
+    .desk { display: none; }
+    .burger { display: block; }
+    .menu .burger { margin-left: 0; }
+    /* No margin to spare here, so the bar makes room. */
+    :global([data-js]) .site-header, :global([data-js]) .menu { --room: 6.75rem; }
+    .wrap > :global(.as-icon) { right: calc(var(--gutter) + 3.375rem); }
+    .site-header > :global(.theme-switch), .menu > :global(.theme-switch) { right: var(--gutter); }
+  }
+  .menu :global(.as-text) { display: none; }
+  @media (max-width: 48rem) {
+    .idea { display: none; }
+    /* On a phone the animations button moves into the menu, as a line of text. */
+    .wrap > :global(.as-icon) { display: none; }
+    :global([data-js]) .site-header, :global([data-js]) .menu { --room: 3.375rem; }
+    :global([data-js]) .menu :global(.as-text) { display: flex; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global([data-js]) .site-header, :global([data-js]) .menu { --room: 0rem; }
+    :global([data-js]) .menu :global(.as-text) { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) and (max-width: 77.99rem) {
+    :global([data-js]) .site-header, :global([data-js]) .menu { --room: 3.375rem; }
+  }
+  @media (max-width: 27rem) {
+    .bar { gap: 0.6rem; padding-left: 0.875rem; }
+    .logo { gap: 0.5rem; }
+    .logo-van, .logo-word { width: 3rem; }
+    .burger { padding: 0 0.875rem; }
+  }
+  @media (max-width: 23.5rem) { .logo-word { display: none; } }
+</style>
+
+<script>
+  // "Projects" is a normal link. Its menu opens while the mouse or the keyboard is on it.
+  const link = document.querySelector<HTMLAnchorElement>('.has-sub > .link')!;
+  const box = link.parentElement!;
+  let closing = 0;
+  const set = (open: boolean) => { clearTimeout(closing); link.setAttribute('aria-expanded', String(open)); };
+  box.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') set(true); });
+  box.addEventListener('pointerleave', () => { closing = window.setTimeout(set, 140, false); });
+  box.addEventListener('focusin', (e) => { if ((e.target as Element).matches(':focus-visible')) set(true); });
+  box.addEventListener('focusout', (e) => { if (!box.contains(e.relatedTarget as Node)) set(false); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || link.getAttribute('aria-expanded') !== 'true') return;
+    if (box.contains(document.activeElement)) link.focus();
+    set(false);
+  });
+
+  const menu = document.querySelector<HTMLDialogElement>('#menu')!;
+  document.querySelector('.site-header .burger')!.addEventListener('click', () => {
+    menu.showModal();
+    document.documentElement.style.overflow = 'hidden';
+  });
+  menu.querySelector('[data-close]')!.addEventListener('click', () => menu.close());
+  menu.addEventListener('close', () => { document.documentElement.style.overflow = ''; });
+  matchMedia('(min-width: 78rem)').addEventListener('change', (e) => { if (e.matches && menu.open) menu.close(); });
+</script>

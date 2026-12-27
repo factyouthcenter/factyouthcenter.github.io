@@ -1,0 +1,15 @@
+---
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import PageHead from '~/components/PageHead.astro';
+import { langPaths, type Lang } from '~/lib/i18n';
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const page = (await getEntry('pages', `${lang}/privacy`))!;
+const { Content } = await render(page);
+---
+<BaseLayout lang={lang} path="/privacy" title={page.data.title} description={page.data.description}>
+  <PageHead title={page.data.title} lead={page.data.description} />
+  <div class="wrap body"><div class="prose"><Content /></div></div>
+</BaseLayout>
+<style>.body { padding-bottom: var(--section); }</style>

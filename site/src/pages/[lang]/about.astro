@@ -1,0 +1,39 @@
+---
+import { Image } from 'astro:assets';
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import PageHead from '~/components/PageHead.astro';
+import TeamCard from '~/components/TeamCard.astro';
+import { getTeam } from '~/lib/content';
+import { href, langPaths, useText, type Lang } from '~/lib/i18n';
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const t = useText(lang);
+const page = (await getEntry('pages', `${lang}/about`))!;
+const { Content } = await render(page);
+const team = await getTeam(lang);
+---
+<BaseLayout lang={lang} path="/about" title={page.data.title} description={page.data.description} image={page.data.heroImage}>
+  <PageHead title={page.data.title} lead={t.home.about[1]} />
+  <div class="wrap"><span class="window hero"><Image src={page.data.heroImage!} alt={page.data.heroAlt ?? ''} width={1600} height={800} widths={[640, 1100, 1600]} sizes="(max-width: 84rem) 92vw, 80rem" fit="cover" loading="eager" fetchpriority="high" /></span></div>
+  <div class="wrap section body"><div class="prose"><Content /></div></div>
+  {team.length > 0 && <section class="section team"><div class="wrap">
+    <h2>{t.about.team}</h2><p class="lead">{t.about.teamLead}</p>
+    <ul role="list">{team.map(({ data: m }) => <TeamCard {...m} />)}</ul>
+    <p class="join"><a class="btn" href={href(lang, '/contact')}>{t.about.join}</a></p>
+  </div></section>}
+</BaseLayout>
+<style>
+  .hero { aspect-ratio: 2 / 1; }
+  .body { display: grid; grid-template-columns: 4fr 8fr; }
+  .body .prose { grid-column: 2; }
+  .team { background: var(--dusk-deep); color: var(--cream); --focus: var(--orange); }
+  .team h2 { color: var(--bright); }
+  .team .lead { margin-top: 0.75rem; }
+  .team ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(2.5rem, 5vw, 4.5rem) clamp(1.25rem, 4vw, 3.5rem); margin-top: clamp(2.5rem, 5vw, 4rem); }
+  .join { margin-top: clamp(2.5rem, 5vw, 4rem); }
+  .join .btn { background: var(--orange); color: var(--accent-ink); }
+  @media (hover: hover) and (pointer: fine) { .join .btn:hover { background: var(--bright); } }
+  @media (max-width: 48rem) { .team ul { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 56rem) { .body { grid-template-columns: 1fr; } .body .prose { grid-column: 1; } .hero { aspect-ratio: 4 / 3; } }
+</style>

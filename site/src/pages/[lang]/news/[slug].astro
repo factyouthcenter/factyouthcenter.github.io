@@ -1,0 +1,32 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import { LANGS, href, useText, type Lang } from '~/lib/i18n';
+import { formatDate, getNews, slugOf } from '~/lib/content';
+export async function getStaticPaths() {
+  return (await Promise.all(LANGS.map(async (lang) => (await getNews(lang)).map((n) => ({ params: { lang, slug: slugOf(n.id) }, props: { n } }))))).flat();
+}
+const { n } = Astro.props;
+const lang = Astro.params.lang as Lang;
+const slug = Astro.params.slug;
+const t = useText(lang).news;
+const { Content } = await render(n);
+---
+<BaseLayout lang={lang} path={`/news/${slug}`} title={n.data.title} description={n.data.summary} image={n.data.cover}>
+  <article class="wrap">
+    <a class="more" href={href(lang, '/news')}>{t.back}</a>
+    <h1>{n.data.title}</h1>
+    <time datetime={n.data.date.toISOString().slice(0, 10)}>{formatDate(n.data.date, lang)}</time>
+    {n.data.cover && <span class="window" style={`view-transition-name: photo-${slug}`}><Image src={n.data.cover} alt={n.data.coverAlt ?? ''} width={1400} height={700} widths={[640, 1000, 1400]} sizes="(max-width: 66rem) 90vw, 60rem" fit="cover" loading="eager" fetchpriority="high" /></span>}
+    <p class="lead">{n.data.summary}</p>
+    <div class="prose"><Content /></div>
+  </article>
+</BaseLayout>
+<style>
+  article { display: grid; gap: 1.5rem; justify-items: start; max-width: calc(60rem + 2 * var(--gutter)); padding-block: clamp(1.25rem, 3vw, 2.5rem) var(--section); }
+  h1 { font-size: clamp(2.25rem, 5vw, 4.25rem); }
+  time { color: var(--ink-soft); }
+  .window { width: 100%; aspect-ratio: 2 / 1; margin-block: 0.75rem; }
+  .lead { max-width: 40rem; font-weight: 600; }
+</style>

@@ -1,0 +1,19 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import PageHead from '~/components/PageHead.astro';
+import credits from '~/data/photo-credits.json';
+import { langPaths, useText, type Lang } from '~/lib/i18n';
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const t = useText(lang).credits;
+---
+<BaseLayout lang={lang} path="/photo-credits" title={t.title} description={t.lead}>
+  <PageHead title={t.title} lead={t.lead} />
+  <ul role="list" class="wrap">{credits.map((c) => <li><a href={c.url} rel="noopener">{c.by}</a><span>{c.source}, {c.licence}</span><code>{c.file}</code></li>)}</ul>
+</BaseLayout>
+<style>
+  ul { padding-bottom: var(--section); }
+  li { display: grid; grid-template-columns: 4fr 5fr 3fr; gap: 0.25rem 1.5rem; align-items: center; min-height: 3rem; padding-block: 0.5rem; border-bottom: 1.5px solid var(--line); }
+  a { display: inline-flex; align-items: center; min-height: 2.75rem; } code { font: inherit; color: var(--ink-soft); }
+  @media (max-width: 40rem) { li { grid-template-columns: 1fr; } }
+</style>

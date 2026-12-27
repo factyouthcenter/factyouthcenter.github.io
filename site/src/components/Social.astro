@@ -1,0 +1,15 @@
+---
+import site from '~/data/site.json';
+import icons from '~/data/social-icons.json';
+const names = { instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', youtube: 'YouTube' } as const;
+const list = (Object.keys(names) as (keyof typeof names)[]).filter((k) => (site.social as Record<string, string>)[k]);
+---
+<ul role="list" class="social">
+  {list.map((k) => <li><a href={(site.social as Record<string, string>)[k]} rel="noopener" aria-label={names[k]}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d={icons[k]} /></svg></a></li>)}
+</ul>
+<style>
+  .social { display: flex; gap: 0.6rem; }
+  a { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: var(--ink); color: var(--white); transition: transform 160ms var(--ease-out), background-color 160ms ease; }
+  a:active { transform: scale(0.95); }
+  @media (hover: hover) and (pointer: fine) { a:hover { background: var(--teal); } }
+</style>

@@ -1,0 +1,21 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import IdeaForm from '~/components/IdeaForm.astro';
+import { langPaths, useText, type Lang } from '~/lib/i18n';
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const t = useText(lang).idea;
+---
+<BaseLayout lang={lang} path="/ideas" title={t.title} description={t.lead.slice(0, 155)}>
+  <section class="on-peach"><div class="wrap grid">
+    <div class="text"><h1>{t.title}</h1><p class="lead">{t.lead}</p><div><h2>{t.nextTitle}</h2><p>{t.next}</p></div></div>
+    <IdeaForm lang={lang} />
+  </div></section>
+</BaseLayout>
+<style>
+  .grid { display: grid; grid-template-columns: 5fr 7fr; gap: 2.5rem clamp(2rem, 6vw, 6rem); align-items: start; padding-block: clamp(2.5rem, 5vw, 5rem) var(--section); }
+  .text { display: grid; gap: 1.5rem; }
+  h1 { font-size: clamp(2.75rem, 5.6vw, 5rem); }
+  h2 { font-size: var(--t-h3); margin-bottom: 0.5rem; }
+  @media (max-width: 56rem) { .grid { grid-template-columns: 1fr; } }
+</style>

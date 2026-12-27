@@ -1,0 +1,31 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import PageHead from '~/components/PageHead.astro';
+import ProjectBrowser from '~/components/ProjectBrowser';
+import { href, langPaths, useText, type Lang } from '~/lib/i18n';
+import { getProjects, isEuropean, projectDates, slugOf } from '~/lib/content';
+import { sized } from '~/lib/photos';
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const t = useText(lang).projects;
+const items = await Promise.all((await getProjects(lang)).map(async (p) => {
+  const slug = slugOf(p.id);
+  const im = await sized(p.data.cover, [400, 640, 900], 5 / 4);
+  return {
+    slug, url: href(lang, `/projects/${slug}`), title: p.data.title,
+    place: p.data.location ?? 'FACT', dates: projectDates(p.data, lang),
+    badge: p.data.status === 'completed' ? null : t.status[p.data.status],
+    where: isEuropean(p) ? 'european' as const : 'local' as const,
+    when: p.data.status === 'completed' ? 'completed' as const : 'upcoming' as const,
+    img: { src: im.src, srcSet: im.srcSet, alt: p.data.coverAlt },
+  };
+}));
+const { where, when, all, european, local, upcoming, completed, none, reset } = t;
+---
+<BaseLayout lang={lang} path="/projects" title={t.title} description={t.lead}>
+  <PageHead title={t.title} lead={t.lead} />
+  <section class="wrap list">
+    <ProjectBrowser client:load items={items} text={{ where, when, all, european, local, upcoming, completed, none, reset }} counts={Array.from({ length: items.length + 1 }, (_, i) => t.count(i))} />
+  </section>
+</BaseLayout>
+<style>.list { padding-bottom: var(--section); }</style>

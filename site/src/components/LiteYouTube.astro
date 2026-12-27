@@ -1,0 +1,30 @@
+---
+// Click-to-load player: nothing is requested from YouTube until the visitor presses play.
+import { Image } from 'astro:assets';
+interface Props { url: string; poster: ImageMetadata; label: string; note: string; title: string; }
+const { url, poster, label, note, title } = Astro.props;
+const u = new URL(url);
+const id = u.hostname === 'youtu.be' ? u.pathname.slice(1) : (u.searchParams.get('v') ?? u.pathname.split('/').pop());
+---
+<div class="yt" data-id={id} data-title={title}>
+  <Image src={poster} alt="" width={1280} height={720} fit="cover" loading="lazy" />
+  <button type="button" class="btn"><svg viewBox="0 0 12 14" width="12" height="14" aria-hidden="true"><path d="M1 1.2v11.6L11 7z" fill="currentColor" stroke="currentColor" stroke-linejoin="round" /></svg>{label}</button>
+</div>
+<p class="note">{note}</p>
+<style>
+  .yt { position: relative; aspect-ratio: 16 / 9; border-radius: 1rem; overflow: hidden; background: var(--dusk); }
+  .yt img { width: 100%; height: 100%; object-fit: cover; }
+  .yt .btn { position: absolute; left: clamp(1rem, 3vw, 2rem); bottom: clamp(1rem, 3vw, 2rem); }
+  .yt :global(iframe) { width: 100%; height: 100%; border: 0; }
+  .note { margin-top: 0.75rem; font-size: var(--t-small); color: var(--ink-soft); }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('.yt').forEach((yt) => {
+    yt.querySelector('button')!.addEventListener('click', () => {
+      const f = document.createElement('iframe');
+      f.src = `https://www.youtube-nocookie.com/embed/${yt.dataset.id}?autoplay=1&rel=0`;
+      f.title = yt.dataset.title!; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+      yt.replaceChildren(f); f.focus();
+    });
+  });
+</script>

@@ -1,0 +1,121 @@
+---
+// Fields, names, limits and messages follow docs/ideas-form.md.
+import site from '~/data/site.json';
+import { href, useText, type Lang } from '~/lib/i18n';
+import Sticker, { type StickerName } from './Sticker.astro';
+import Van from './Van.astro';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const t = useText(lang).idea;
+const endpoint = import.meta.env.PUBLIC_IDEAS_ENDPOINT ?? '';
+// Same stickers as the workshop categories; a mobility gets the van itself.
+const icon: Record<keyof typeof t.types, StickerName | 'van'> = {
+  'erasmus-project': 'flower', mobility: 'van', 'local-activity': 'hands', 'workshop-event': 'masks', discussion: 'peace', other: 'note',
+};
+const types = Object.entries(t.types).filter(([k]) => k) as [keyof typeof t.types, string][];
+const messages = { sending: t.sending, ok: t.ok, invalid: t.invalid, failed: `${t.failed} ${site.email}`, send: t.send };
+---
+<div class="idea-box">
+  <form id="idea-form" method="post" data-endpoint={endpoint} data-messages={JSON.stringify(messages)}>
+    <fieldset class="types">
+      <legend>{t.about}</legend>
+      <div class="chips">
+        {types.map(([value, label], i) => (
+          <label>
+            <input type="radio" name="type" value={value} required={i === 0} />
+            <span>{icon[value] === 'van' ? <Van class="chip-van" /> : <Sticker name={icon[value] as StickerName} />}{label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <div class="field full">
+      <label for="idea">{t.idea}</label>
+      <textarea id="idea" name="idea" rows="5" required minlength="10" maxlength="3000" aria-describedby="idea-hint"></textarea>
+      <p class="hint" id="idea-hint">{t.ideaHint}</p>
+    </div>
+    <div class="field"><label for="name">{t.name}</label><input id="name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="100" /></div>
+    <div class="field"><label for="email">{t.email}</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="200" /></div>
+    <div class="field full"><label for="phone">{t.phone}</label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="30" pattern="[0-9 +().\-]{6,30}" /></div>
+    <div class="hp" aria-hidden="true"><label for="website">{t.honeypot}</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
+    <div class="consent full">
+      <input id="consent" name="consent" type="checkbox" value="yes" required />
+      <label for="consent">{t.consentA} <a href={href(lang, '/privacy')}>{t.consentLink}</a>.</label>
+    </div>
+    <button class="btn full" type="submit">{t.send}</button>
+    <p class="status full" id="form-status" role="status" aria-live="polite"></p>
+  </form>
+  <div class="done" id="idea-done" tabindex="-1" hidden>
+    <div class="road" aria-hidden="true"><Van class="done-van" /></div>
+    <p class="lead">{t.ok}</p>
+    {!endpoint && <p class="hint">{t.preview}</p>}
+    <button class="more" type="button" id="idea-again">{t.again}</button>
+  </div>
+</div>
+<style>
+  form { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 1.25rem; }
+  .full, .types { grid-column: 1 / -1; }
+  .types { border: 0; padding: 0; min-width: 0; }
+  legend, .field label { font-weight: 600; padding: 0; margin-bottom: 0.6rem; display: block; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .chips label { position: relative; }
+  .chips input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .chips span { display: flex; align-items: center; gap: 0.6rem; min-height: 3rem; padding: 0.4rem 1.2rem 0.4rem 0.9rem; border-radius: 999px; background: var(--white); font-weight: 500; line-height: 1.2; transition: background-color 160ms ease, color 160ms ease, transform 160ms var(--ease-out); }
+  .chips :global(.sticker) { width: 1.4rem; height: 1.4rem; color: var(--orange-deep); transition: color 160ms ease; }
+  .chip-van { width: 2.1rem; }
+  .chips label:active span { transform: scale(0.97); }
+  .chips input:checked + span { background: var(--teal); color: var(--white); }
+  .chips input:checked + span :global(.sticker) { color: var(--teal-mark); }
+  .chips input:focus-visible + span { outline: 3px solid var(--teal); outline-offset: 2px; }
+  .field input, .field textarea { width: 100%; min-height: 3.25rem; padding: 0.75rem 1rem; border: 1.5px solid var(--field-line); border-radius: 0.9rem; background: var(--white); transition: border-color 160ms ease; }
+  .field textarea { resize: vertical; line-height: 1.5; }
+  .field input:focus-visible, .field textarea:focus-visible { outline: 3px solid var(--teal); outline-offset: 0; border-color: var(--teal); border-radius: 0.9rem; }
+  .field :user-invalid { border-color: var(--bad); }
+  .hint { margin-top: 0.4rem; font-size: var(--t-small); color: var(--ink-soft); }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .consent { display: grid; grid-template-columns: auto 1fr; gap: 0.9rem; align-items: start; font-size: var(--t-small); line-height: 1.5; }
+  .consent input { width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--teal); }
+  .btn { justify-self: start; }
+  .status:empty { display: none; }
+  .status[data-bad] { color: var(--bad); font-weight: 600; }
+  .done { display: grid; gap: 1rem; justify-items: start; }
+  .done[hidden] { display: none; }
+  .done:focus { outline: none; }
+  .road { width: 100%; overflow: hidden; border-bottom: 4px solid var(--ink); margin-bottom: 1rem; }
+  .road :global(.done-van) { width: min(16rem, 60%); margin-bottom: -2px; animation: drive-in 1100ms var(--ease-out) both; }
+  @keyframes drive-in { from { transform: translateX(-110%); } }
+  @media (hover: hover) and (pointer: fine) { .chips input:not(:checked):hover + span { background: var(--orange); color: var(--accent-ink); } .chips input:not(:checked):hover + span :global(.sticker) { color: var(--accent-ink); } }
+  @media (max-width: 40rem) { form { grid-template-columns: 1fr; } .btn { width: 100%; } }
+  @media (prefers-reduced-motion: reduce) { .road :global(.done-van) { animation: none; } }
+</style>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#idea-form')!;
+  const status = form.querySelector<HTMLElement>('#form-status')!;
+  const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+  const done = document.querySelector<HTMLElement>('#idea-done')!;
+  const msg = JSON.parse(form.dataset.messages!) as Record<'sending' | 'ok' | 'invalid' | 'failed' | 'send', string>;
+  const say = (text: string, bad = false) => { status.textContent = text; status.toggleAttribute('data-bad', bad); };
+
+  async function send(body: URLSearchParams) {
+    const url = form.dataset.endpoint;
+    if (!url) return new Promise((r) => setTimeout(r, 700)); // preview mode: nothing leaves the browser
+    const res = await fetch(url, { method: 'POST', body, signal: AbortSignal.timeout(15000) });
+    const data = await res.json();
+    if (!data.ok) throw new Error('rejected');
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!form.checkValidity()) { say(msg.invalid, true); form.reportValidity(); return; }
+    button.disabled = true; button.textContent = msg.sending; say('');
+    try {
+      await send(new URLSearchParams(new FormData(form) as unknown as Record<string, string>));
+      form.hidden = true; form.style.display = 'none'; done.hidden = false; done.focus({ preventScroll: true });
+      done.scrollIntoView({ block: 'center' });
+      form.reset();
+    } catch { say(msg.failed, true); }
+    button.disabled = false; button.textContent = msg.send;
+  });
+  document.querySelector('#idea-again')!.addEventListener('click', () => {
+    done.hidden = true; form.hidden = false; form.style.display = ''; form.querySelector('input')?.focus();
+  });
+</script>
