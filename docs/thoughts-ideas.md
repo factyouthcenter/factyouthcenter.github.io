@@ -39,30 +39,34 @@ The preferred **stack** is specified in [[stack]] markdown file under the `./doc
 | Type      | Color            | HEX     |
 | --------- | ---------------- | ------- |
 | Primary   | Orange           | #fea255 |
-| Secondary | Green/teal       | TBD     |
-| Accent 1  | Light orange     | TBD     |
-| Accent 2  | Light green/teal | TBD     |
+| Secondary | Green/teal       | #0f5a53 |
+| Accent 1  | Light orange     | #ffe9d3 |
+| Accent 2  | Light green/teal | #d9ece6 |
+
+The secondary and accent values are the ones used in the draft design. The dark theme has its own sunset colors (sienna, plum, cocoa, gold), see ADR-010 in [[decisions]].
+
 > Recommendations for the color palette are acceptable as long as the primary color stays the same.
 
 ## 2.2 Homepage design
 
-1. **Topbar**: Always on the top of the screen
+1. **Topbar**: Always on the top of the screen, as a floating panel with rounded corners (white, or dark brown in the dark theme). It lines up with the edges of the content and the page scrolls behind it. In the top right corner, at the same height, there is a switch between the light and the dark theme (ADR-010 in [[decisions]]), and next to it a button that turns the animations off for slow devices, with the tooltip "The site is laggy? Turn off animations" (translated in Greek). On phones that button is in the menu.
 	- Left side: Organization logo with the acronym "F.A.C.T."
-	- Center: Menu options ("About Us", "Youth Center", "Projects"(expands to "European Projects", "Local Projects"), "Bring Your Idea", "Contact Us")
+	- Center: Menu options ("About Us", "Youth Center", "Projects" (on hover it expands to "All projects", "European projects", "Local projects", on click it opens all projects), "Workshops", "News", "Contact Us", "Bring Your Idea")
 	- Right side: language change button (greek/english)
 2. **Title screen with logo**: 1st frame, split into two segments
-	- Left segment: Title "F.A.C.T." and underneath the expansion of the acronym "Free Active Creative Team" as a subtitle with each word being in a separate line. The **animation** of the title is basically a slide from the left to the right, so the title appears on the screen. After the animation of the title finishes, then start the animation of the subtitle, which is the same thing, a slide of each individual word from the left to the right, in order so the next word appears after the previous one finishes. The complete animation shouldn't be too slow, we don't want to take forever in order fro the information to appear.
-	- Right Segment: Consists of the organizations logo along with 3 buttons (Youth Center, Projects, Bring Your Own Idea). The logo is placed inside a bubble (that is clickable) and is the biggest one. The other 3 buttons are also designed as smaller bubbles that are places along the perimeter of the circle aka the biggest bubble with the logo. The **animation** of the bubbles is a pop up on the screen, just like real bubbles appear.
+	- Left segment: the title "Free Active Creative Team" with each word on a separate line, and a short text about the organization under it. The **animation**: the initials F, A, C, T slide in first, then each word slides out of its letter, from the left to the right. It takes about a second and a half, so nobody waits for the information.
+	- Right segment: the logo in a large circle (that is clickable), and under it a small note, "Scroll for more info". The **animation**: the circle pops up on the screen. (The first ideas also had 3 buttons here, see ADR-009 in [[decisions]].)
+	- Logo graphic (changed on 2026-12-27, see ADR-009 in [[decisions]]): the van of the logo is not shown alone on white. It drives through a small illustrated landscape that fills the circle: a sun, hills, cypress trees, white houses, a road and flowers. The van keeps the exact lines of the logo, with colored windows, tires and headlights. It drives in when the page opens. When the theme changes, the picture spins like a globe until it is night (or day again). At night there is a moon with stars, the van's windows are lit and both headlights are on.
 	- Purpose of separation in segments: We separate the title and the logo in 2 segments so in the case of scaling for a much slimmer screen, for example, a smartphone screen. The order of the segments in horizontal orientation is *left on top of right* (applies to all two segment sections).
-	- Design notes: use the primary color for the title, black for the subtitle, primary+secondary color for the bubbles and accent 1 for the background.
+	- Design notes: the primary color for the background, black for the title and text. In the dark theme: burnt sienna for the background, cream for the text.
 3. **"About Us" section**: 2nd frame, you need to scroll to get there, split into two segments
 	- Left segment: "About Us" as a side-title on the left and some info about the organization in text.
-	- Right segment: A cycling photo frame. The classic photo frame where pictures are placed in a line with two arrows on each end and the center pic being bigger as in "focus mode". The frame every few seconds cycles to the next picture and that is the sole animation for this element.
-	- Design notes: The background uses the secondary color and the font of this section uses accent 1 color so it can be easily visible (also to meet WCAG accessibility standards).
+	- Right segment: A cycling photo frame. The classic photo frame where pictures are placed in a line with two arrows on each end and the center pic being bigger as in "focus mode". The frame every few seconds cycles to the next picture and that is the sole animation for this element. The photo frames are straight, with slightly rounded corners.
+	- Design notes: The background uses the secondary color and the font of this section uses accent 1 color so it can be easily visible (also to meet WCAG accessibility standards). In the dark theme the background is plum.
 4. **"Bring Your Idea" section**: 3rd frame, again you need to scroll further to get there.
 	- This section consists of a classic site form, details are found in the corresponding file [[ideas-form]], not here.
 5. **"Contact Us" section**: 4th frame, you need scroll again.
-	- Consists of a `Google Maps` embed with the location of the Youth Center. Below the map is the actual address of the place and below the address there is sub-note specifying on which metro stop you should get off to walk there. Next to the map is a link with the email of the organization (link is `mailto:<email>`) and bellow are the social media buttons with their designated icons (Facebook, Instagram, Tiktok).
+	- Consists of a `Google Maps` embed with the location of the Youth Center (it loads when the visitor presses "Show the map", see ADR-008 in [[decisions]]). Below the map is the actual address of the place and below the address there is sub-note specifying on which metro stop you should get off to walk there. Next to the map is a link with the email of the organization (link is `mailto:<email>`) and bellow are the social media buttons with their designated icons (Facebook, Instagram, Tiktok).
 6. **Footer**:
 	- Final section, on the left corner it has the standard all rights reserved stamp and on the right there is a button "Scroll to the top" that brings you to the top of the page.
 

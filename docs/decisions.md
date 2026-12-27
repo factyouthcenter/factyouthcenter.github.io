@@ -2,7 +2,7 @@
 
 **Project:** FACT website
 **Status:** Draft
-**Last updated:** 2026-10-10
+**Last updated:** 2026-12-27
 **Related:** `stack.md`, `accounts.md`, `ideas-form.md`
 
 ## 1. Purpose
@@ -159,8 +159,51 @@ Entry format: **Context, Decision, Alternatives considered, Consequences, Revisi
 
 **Context:** The site collects personal data from young people in the EU and publishes photos of participants.
 
-**Decision:** Collect the minimum, use explicit consent, avoid tracking cookies, self-host fonts, no embedded maps or social widgets, load YouTube on click, and anonymize old submissions automatically. Details in `privacy.md`.
+**Decision:** Collect the minimum, use explicit consent, avoid tracking cookies, self-host fonts, no social widgets, load Google Maps and YouTube only on click, and anonymize old submissions automatically. Details in `privacy.md`.
 
-**Consequences:** Some convenience is given up (embedded maps, easy social feeds) in exchange for lower legal risk and faster pages.
+**Consequences:** Some convenience is given up (easy social feeds, a map that is visible right away) in exchange for lower legal risk and faster pages.
+
+**Changed on 2026-12-27:** the first version of this decision allowed no embedded map at all. The group chose to embed Google Maps, loaded on click.
 
 **Revisit when:** the law or a provider's terms change, or the board decides on different retention and age rules.
+
+---
+
+## ADR-009: The logo's van in an illustrated landscape, without buttons
+
+**Status:** Accepted for the draft design
+
+**Context:** The first idea for the hero was the logo in a large bubble with three smaller bubbles as buttons around it. Once built, the plain logo graphic, a black outline on white, looked chunky at that size, and the round buttons did not work.
+
+**Decision:** Keep the stacked title and the large circle. Inside the circle, the van drives through a small landscape in the brand colors. The van keeps the exact lines of the logo, and only its windows, tires, headlights and bumpers are colored. Under the circle there is only a small "Scroll for more info" note, because the header already links to every page. In the same change, the header became a floating panel with rounded corners.
+
+**Alternatives considered:**
+- Round bubble buttons on the rim of the circle: built and rejected.
+- Three normal buttons in a row under the circle: built and rejected.
+- A hero without the logo, with a one-line title and a wide photo: built and rejected.
+- Redrawing the van: it would no longer be the organization's logo.
+
+**Consequences:** The drawing is only for the hero. Everywhere else (header, footer, icon) the logo is used as it is. If the logo changes, the drawing (`site/src/components/VanScene.astro`) must be updated too. The landscape behind it is in `Landscape.astro`.
+
+**Revisit when:** the group decides whether to keep the draft design, or the logo changes.
+
+## ADR-010: A dark theme in sunset colors, and a globe that turns
+
+**Status:** Accepted for the draft design
+
+**Context:** The group wants a dark theme that is earthy and warm, not black, and a switch that feels like part of the hero.
+
+**Decision:** The dark theme uses burnt sienna, plum, cocoa and gold. The site is light by default, and a switch in the top right corner of every page changes the theme. The text keeps a contrast of at least 4.5:1 in both themes. The choice is kept in the visitor's own browser (`localStorage`), never sent anywhere. On the home page, the round picture turns like a globe while the theme changes: the same landscape comes around at night, and the van keeps driving with its windows lit and both headlights on.
+
+**How it works:**
+- Every color is a token in `site/src/styles/global.css`. The dark values are in the `[data-theme='dark']` block.
+- `site/src/components/Landscape.astro` draws the landscape for day and night. The hills end at the height they start, so the picture wraps around a ball.
+- `site/src/lib/globe.ts` turns it with a small WebGL shader, without a library. It only runs during the turn.
+- Without WebGL, or for visitors who prefer reduced motion, the picture and the colors simply fade.
+- A button next to the switch turns every animation off (`site/src/lib/motion.ts`), for slow devices. Animations are on by default. The button is hidden for visitors whose device already asks for reduced motion.
+
+**Alternatives considered:**
+- Following the visitor's system setting: possible later, but then many people would never see the main brand colors first.
+- Rotating the circle in CSS: the van would turn upside down, and it would not look like a globe.
+
+**Revisit when:** the group decides on the final colors.

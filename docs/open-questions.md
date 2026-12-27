@@ -2,7 +2,7 @@
 
 **Project:** FACT website
 **Status:** Living document
-**Last updated:** 2026-10-10
+**Last updated:** 2026-12-27
 **Related:** all other spec files
 
 ## 1. Purpose
@@ -55,3 +55,4 @@ One place for everything that is undecided, who decides it, and by when. When a 
 | 2026-10-10 | Ideas form backend | Google Apps Script + Google Sheet | ADR-004 |
 | 2026-10-10 | Media | YouTube for videos, build-time optimized photos | ADR-005 |
 | 2026-10-10 | Accounts | Organization-owned, roles instead of shared logins | ADR-007 |
+| 2026-12-27 | Google Maps | Embedded, loads on click. The exact location will be added later | ADR-008, `privacy.md` |

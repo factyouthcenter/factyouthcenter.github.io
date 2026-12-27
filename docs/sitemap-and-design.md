@@ -2,7 +2,7 @@
 
 **Project:** FACT website
 **Status:** Draft, needs input from the group
-**Last updated:** 2026-10-10
+**Last updated:** 2026-12-27
 **Related:** `content-model.md`, `stack.md`, `privacy.md`, `open-questions.md`
 
 ## 1. Purpose
@@ -42,23 +42,25 @@ If the site becomes bilingual, each URL gets a language prefix (for example `/el
 
 ## 4. Navigation
 
-- **Header:** logo, About, Projects, Workshops, Youth Center, News, and a highlighted button **Bring your own ideas**. Language switch if bilingual.
-- **Mobile:** menu button opening a full-width list. Large tap targets.
+- **Header:** a floating panel with rounded corners, always visible. Logo, About, Youth Center, Projects, Workshops, News, Contact, the language switch, and a highlighted button **Bring your idea**.
+- **Projects menu:** hovering over "Projects" (or reaching it with the keyboard) opens a dropdown with all, European and local projects. Clicking "Projects" goes straight to all projects.
+- **Beside the header:** a button that turns the animations off, with a tooltip in both languages, and in the top right corner the light/dark theme switch. Both choices are remembered in the visitor's browser (`decisions.md`, ADR-010).
+- **Mobile:** menu button opening a full-width list. Large tap targets. The theme switch stays beside the header, and the animations button is a line of text inside the menu, because phones have no hover for a tooltip.
 - **Footer:** contact details, social links, privacy link, funding acknowledgment where required, newsletter signup (later).
 
 ## 5. Page outlines
 
 **Home**
-1. Hero: short mission line, one strong photo, two buttons (See workshops, Share an idea).
-2. "What we do": three cards (Erasmus+ projects, Workshops, Youth Center).
-3. Upcoming workshops (next 3).
-4. Featured project.
-5. Latest news (3).
-6. Ideas call-to-action band.
+1. Hero: "Free Active Creative Team", short mission line, and the logo in a large circle with a small "Scroll for more info" note under it. The logo's van drives through an illustrated landscape, by day or by night (`decisions.md`, ADR-009 and ADR-010).
+2. "What's on": the next workshops and open calls, with a link to all workshops.
+3. Short "About us" text next to a photo slideshow.
+4. Featured projects (up to 4), with a link to all projects.
+5. The ideas form.
+6. Contact: Google Maps embed (loads on click), address, metro stop, opening hours, email, social links.
 
-**About:** mission and values, who we are, partners, short explanation of Erasmus+ and what it means for participants.
+**About:** one large photo, what FACT stands for, what we do, a short explanation of Erasmus+, and "Meet the team" (cut-out portrait on a colorful shape, name and role, reference: `assets/inspo/meet-the-team-inspo.png`).
 
-**Projects:** filter by type and status. Cards with cover, title, dates, location. Detail page: cover, facts (dates, place, partners), description, gallery, video, apply link, funding acknowledgment.
+**Projects:** filter by type and status. Simple cards with a square-cornered cover, the location as a small spaced label, title and dates. On hover the cover gets a thin outline and a hard, flat shadow, and the text turns the same color (reference: `assets/inspo/post-normal.png` and `post-hover.png`). The lists in Workshops and News use the same hover, with the schedule or date as the label. Detail page: cover, facts (dates, place, partners), description, gallery, video, apply link, funding acknowledgment.
 
 **Workshops:** grouped by category, with a "past" section. Detail page: schedule, audience, facilitator, how to join.
 
@@ -68,7 +70,7 @@ If the site becomes bilingual, each URL gets a language prefix (for example `/el
 
 **Ideas:** one friendly paragraph explaining what happens to an idea, then the form. Expected reply time shown if the group commits to one (`open-questions.md`).
 
-**Contact:** email, phone, address, social links.
+**Contact:** Google Maps embed (loads on click), address, metro stop, opening hours, email, phone, social links.
 
 **Empty states:** "No upcoming workshops right now, share an idea instead" with a link to `/ideas`.
 
@@ -77,26 +79,30 @@ If the site becomes bilingual, each URL gets a language prefix (for example `/el
 | Element               | Decision                                                                                                       |
 | --------------------- | -------------------------------------------------------------------------------------------------------------- |
 | Overall mood          | subtle and polished                                                                                            |
-| Logo and brand colors | logo in `../assets/` directory, brand colors in                                                                |
+| Logo and brand colors | logo in `../assets/` directory, brand colors in `site/src/styles/global.css`                                                            |
 | Typography            | One display font and one text font. **Both must include the Greek character set.** Self-hosted (`privacy.md`). |
 | Photography           | Real photos of activities, consent confirmed (`privacy.md`)                                                    |
 | Icons                 | Inline SVG                                                                                                     |
 | Layout                | Mobile first, fluid grid, generous spacing                                                                     |
-| Dark mode             | Optional, TBD                                                                                                  |
+| Photo frames          | Straight, with slightly rounded corners (1rem). Project, workshop and news cards keep square corners            |
+| Dark mode             | Yes: a sunset theme (sienna, plum, cocoa, gold), light by default, with a switch (`decisions.md`, ADR-010)      |
 
 Define colors, spacing and type sizes as CSS variables once, so the look can change in one place.
 
 ## 7. Animation rules
 
 Allowed:
-- Fade and slide-in on scroll (`IntersectionObserver`), 300-600 ms.
+- Fade and slide-in on scroll (`IntersectionObserver`), 300-600 ms. Not used in the draft design.
 - Hover and focus effects on cards and buttons.
 - Page transitions using Astro View Transitions.
-- A subtle hero motion.
+- A short hero entrance: the title slides in and the van drives in.
+- The globe turn in the hero when the theme changes (`decisions.md`, ADR-010). It runs only while it turns.
+- The van that crosses the home page as the visitor scrolls, and the photo slideshow, which has a pause button.
 
 Requirements:
-- Animate only `opacity` and `transform`, to avoid layout jumps and keep it smooth on cheap phones.
+- Animate only `opacity` and `transform`, to avoid layout jumps and keep it smooth on cheap phones. Exceptions: colors (hover and theme change), the card shadow, and the globe, which is drawn with WebGL.
 - **Respect `prefers-reduced-motion`**: disable or minimize all movement for users who ask for it.
+- **Respect the animations button** (`html[data-motion='off']`): it stops every animation and transition. New CSS is covered automatically. New scripts must ask `isCalm()` in `site/src/lib/motion.ts` before moving anything.
 - Motion never carries essential information.
 - No autoplay audio. Autoplay video only for a short, muted, looping hero clip that pauses under reduced motion.
 - Heavy full-screen effects are out of scope for the first version.

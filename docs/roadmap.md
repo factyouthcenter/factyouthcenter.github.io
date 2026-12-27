@@ -2,7 +2,7 @@
 
 **Project:** FACT website
 **Status:** Draft
-**Last updated:** 2026-10-10
+**Last updated:** 2026-12-27
 **Related:** all other spec files
 
 ## 1. Purpose
@@ -49,6 +49,7 @@ This phase proves the riskiest integration before anything else depends on it.
 - [ ] Reusable components: cards, hero, gallery (React island if needed), YouTube click-to-load embed, funding acknowledgment block.
 - [ ] Real content for About and Youth Center, and 3-5 sample projects, workshops and posts.
 - [ ] Filtering by type and status on Projects.
+- [ ] Add the location of the youth center to `site/src/data/site.json` (`address`, `metro`, `mapQuery`).
 
 **Done when:** every page in the sitemap renders real content on mobile and desktop.
 

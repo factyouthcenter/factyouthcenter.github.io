@@ -2,7 +2,7 @@
 
 **Project:** FACT website
 **Status:** Draft
-**Last updated:** 2026-10-10
+**Last updated:** 2026-12-27
 **Related:** [[stack.md]], [[sitemap-and-design.md]], [[handover.md]], [[open-questions.md]]
 
 ## 1. Purpose
@@ -124,10 +124,25 @@ Edited as a single file in the CMS.
 |---|---|
 | `orgName`, `tagline` | |
 | `email`, `phone` | Public contact details |
-| `address`, `mapUrl` | Link to a map. No embedded map (`privacy.md`). |
+| `address`, `metro` | Shown under the map, in both languages |
+| `mapQuery` | What Google Maps searches for: the full address, or coordinates. Used by the embedded map (loads on click, `privacy.md`) and by the "Open in Google Maps" link. **To do:** it is "Athens, Greece" until the location of the youth center is added |
 | `openingHours` | Free text |
 | `social` | `instagram`, `facebook`, `youtube`, `tiktok` URLs (all optional) |
 | `footerNote` | Short text, for example funding acknowledgment |
+
+### 5.6 Team member (`src/content/team/`)
+
+The people in "Meet the team" on the About page. One file per person and language.
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `name` | string | Yes | |
+| `role` | string | Yes | For example "Theater" |
+| `order` | number | Yes | Lowest first |
+| `shape` | number | No (default 1) | The shape and colors behind the person (1 to 6) |
+| `photo` | image | No | A cut-out: PNG or WebP with a transparent background, about 850 x 800 px, head at the top and shoulders at the bottom edge. Without it, the first letter of the name is shown. Needs written consent (`privacy.md`, section 9) |
+| `photoAlt` | string | With a photo | |
+| `draft` | boolean | No | |
 
 ## 6. Ordering and filtering
 

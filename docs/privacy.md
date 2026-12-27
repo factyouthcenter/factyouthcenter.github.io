@@ -2,7 +2,7 @@
 
 **Project:** FACT website
 **Status:** Draft, needs board review
-**Last updated:** 2026-10-10
+**Last updated:** 2026-12-27
 **Related:** `ideas-form.md`, `accounts.md`, `operations.md`, `content-model.md`
 
 > This is a technical and organizational checklist, not legal advice. The board should have it reviewed by someone qualified (a legal advisor, or the data protection contact of a partner organization) before launch. Items marked **verify** depend on current law or on decisions the board must make.
@@ -37,7 +37,7 @@ The organization collects personal data through the website (ideas form, later a
 2. **No pre-ticked boxes.** Consent is an unchecked checkbox with a link to the privacy policy.
 3. **No tracking cookies.** No advertising pixels, no embedded social widgets, no third-party chat.
 4. **Self-host fonts.** Do not load fonts from Google Fonts at runtime.
-5. **No embedded Google Maps.** Use a link or a static image of the location.
+5. **The Google Maps embed loads only on click.** Before the visitor presses "Show the map", nothing is requested from Google. The page says so next to the button, and the policy says so too. A normal link to Google Maps is always there as well.
 6. **YouTube embeds load only on click**, using the `youtube-nocookie.com` domain, and the policy says so.
 7. Personal data is never stored in the Git repository.
 
@@ -116,7 +116,7 @@ Page `/privacy` (Greek and English if the site is bilingual). It should contain:
 5. Who receives it (processors) and transfers outside the EU.
 6. People's rights and how to use them.
 7. How to complain to the supervisory authority.
-8. Cookies and third-party content (analytics without cookies, YouTube on click).
+8. Cookies and third-party content (analytics without cookies, Google Maps and YouTube on click). The chosen theme and the animations setting are kept in the browser (`localStorage`) and are not sent anywhere.
 9. Children and the minimum age for the form.
 10. Date of the last update.
 
