@@ -1,1 +1,19 @@
+# Personal notes app settings
 .obsidian/
+
+# Website: made by commands, so everyone creates their own copy
+site/node_modules/
+site/dist/
+site/.astro/
+
+# Private settings (site/.env.example is the template, and it is shared)
+.env
+.env.*
+!.env.example
+
+# Tools, logs and system files
+.wrangler/
+.taste-skill/
+*.log
+.DS_Store
+Thumbs.db
